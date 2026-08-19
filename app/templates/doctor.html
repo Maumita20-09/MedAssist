@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Doctor Portal — AI PMS</title>
+  <meta name="description" content="Doctor portal: enter diagnosis, clinical notes, and medication prescriptions for a patient visit."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117; --surface: #161b22; --surface2: #21262d; --border: #30363d;
+      --accent: #58a6ff; --accent2: #3fb950; --text: #e6edf3; --muted: #8b949e;
+      --emergency: #f85149; --input-bg: #0d1117;
+    }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:0 0 4rem 0; }
+    .container { width:100%; max-width:1150px; }
+    .form-layout { display:grid; grid-template-columns: 1fr; gap:1.5rem; }
+    @media (min-width: 900px) {
+      .form-layout { grid-template-columns: 1.25fr 1fr; }
+    }
+    .back { color:var(--muted); text-decoration:none; font-size:0.9rem; display:inline-flex; align-items:center; gap:0.3rem; margin-bottom:1.5rem; transition:color 0.2s; }
+    .back:hover { color:var(--accent); }
+    h1 { font-size:1.8rem; font-weight:700; margin-bottom:0.4rem; }
+    .subtitle { color:var(--muted); font-size:0.9rem; margin-bottom:2rem; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:2rem; margin-bottom:1.25rem; }
+    .card h2 { font-size:1rem; font-weight:600; margin-bottom:1.25rem; color:var(--accent); }
+    .field { display:flex; flex-direction:column; gap:0.4rem; margin-bottom:1rem; }
+    .field label { font-size:0.85rem; font-weight:500; color:var(--muted); }
+    input[type="text"], input[type="number"], select, textarea {
+      background:var(--input-bg); border:1px solid var(--border); border-radius:8px;
+      color:var(--text); padding:0.6rem 0.85rem; font-size:0.9rem; font-family:inherit; width:100%;
+      transition:border-color 0.2s; outline:none;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--accent); }
+    textarea { min-height:100px; resize:vertical; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.75rem; }
+    .checkbox-item { display:flex; align-items:center; gap:0.5rem; font-size:0.9rem; cursor:pointer; }
+    .checkbox-item input[type="checkbox"] { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }
+    .surgical-toggle { display:none; margin-top:0.75rem; }
+    .surgical-toggle.visible { display:block; }
+
+    /* Medication builder */
+    #med-list { display:flex; flex-direction:column; gap:0.75rem; }
+    .med-row { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:1rem; position:relative; }
+    .med-row .remove-med { position:absolute; top:0.75rem; right:0.75rem; background:none; border:none; color:var(--muted); font-size:1.1rem; cursor:pointer; transition:color 0.2s; }
+    .med-row .remove-med:hover { color:var(--emergency); }
+
+    .add-med-btn { background:transparent; border:1px dashed var(--border); border-radius:8px; color:var(--muted); padding:0.65rem; width:100%; font-size:0.9rem; font-family:inherit; cursor:pointer; margin-top:0.75rem; transition:border-color 0.2s, color 0.2s; }
+    .add-med-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    .btn { background:var(--accent); color:#0d1117; border:none; border-radius:8px; padding:0.8rem 2rem; font-size:1rem; font-weight:600; font-family:inherit; cursor:pointer; width:100%; transition:opacity 0.2s, transform 0.1s; margin-top:0.5rem; }
+    .btn:hover { opacity:0.88; transform:translateY(-1px); }
+    .btn:active { transform:translateY(0); }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+    .success { display:none; margin-top:1.5rem; padding:1.25rem 1.5rem; background:rgba(63,185,80,0.1); border:1px solid var(--accent2); border-radius:10px; color:var(--accent2); font-weight:500; }
+    .error-msg { color:var(--emergency); font-size:0.9rem; margin-top:1rem; display:none; }
+
+    /* Unified Navigation Header */
+    .main-nav {
+      width: 100%;
+      background: rgba(22, 27, 34, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      margin-bottom: 1.5rem;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .nav-brand-tag {
+      background: rgba(88,166,255,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.3);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-family: monospace;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--accent);
+    }
+    .nav-portal-btn {
+      background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+      color: #fff !important;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      box-shadow: 0 2px 8px rgba(31,111,235,0.3);
+    }
+    .nav-portal-btn:hover {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified Header Navbar -->
+  <header class="main-nav">
+    <a href="/" class="nav-brand">
+      <span>🏥</span> MedAssist <span class="nav-brand-tag">DOCTOR</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="nav-link">🏠 Home</a>
+      <a href="/register" class="nav-link">📋 Register Patient</a>
+      <a href="/doctor" class="nav-link active">👨‍⚕️ Doctor Dashboard</a>
+      <a href="/docs" target="_blank" class="nav-link">📚 API Docs</a>
+      <a href="http://localhost:8080" target="_blank" class="nav-link nav-portal-btn" id="navPatientPortal">💬 Patient Portal →</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <a href="/" class="back">← Back to home</a>
+    <h1>👨‍⚕️ Doctor Portal</h1>
+    <p class="subtitle">
+      Patient ID: <strong>{{ patient_id }}</strong> &nbsp;|&nbsp; Visit ID: <strong>{{ visit_id }}</strong>
+      &nbsp;&nbsp; Triage: <strong>{{ visit.triage_tier | upper }}</strong>
+    </p>
+
+    <form id="doctorForm" class="form-layout">
+      <div class="form-left">
+        <div class="card">
+        <h2>📋 Clinical Assessment</h2>
+        <div class="field">
+          <label for="diagnosis">Diagnosis</label>
+          <input type="text" id="diagnosis" name="diagnosis" placeholder="e.g. Community-acquired pneumonia" value="{{ visit.diagnosis }}" required/>
+        </div>
+        <div class="field">
+          <label for="doctor_notes">Doctor Notes</label>
+          <textarea id="doctor_notes" name="doctor_notes" placeholder="Observations, instructions, follow-up plan…">{{ visit.doctor_notes }}</textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🔬 Surgical Status</h2>
+        <label class="checkbox-item">
+          <input type="checkbox" id="is_post_surgical" name="is_post_surgical"
+            {{ 'checked' if visit.is_post_surgical else '' }}
+            onchange="toggleSurgery(this)"/>
+          Post-surgical patient
+        </label>
+        <div class="surgical-toggle {{ 'visible' if visit.is_post_surgical else '' }}" id="surgeryType">
+          <div class="field" style="margin-top:1rem;">
+            <label for="surgery_type">Surgery Type</label>
+            <select id="surgery_type" name="surgery_type">
+              <option value="">— Not specified —</option>
+              <option value="cardiac" {{ 'selected' if visit.surgery_type == 'cardiac' else '' }}>Cardiac</option>
+              <option value="neuro" {{ 'selected' if visit.surgery_type == 'neuro' else '' }}>Neuro</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💊 Medications</h2>
+        <div id="med-list"></div>
+        <button type="button" class="add-med-btn" id="addMedBtn" onclick="addMedRow()">+ Add Medication</button>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">Save &amp; Update Visit →</button>
+    </div> <!-- Close form-left -->
+
+    <!-- RIGHT COLUMN: Clinical Analytics & Assistive Widgets -->
+    <div class="form-right">
+      
+      <!-- Widget 1: Vital Signs Tracker -->
+      <div class="card">
+        <h2>🩺 Active Vital Signs</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:0.5rem;">
+          <div class="field">
+            <label>Blood Pressure</label>
+            <input type="text" id="vital_bp" value="{{ visit.vitals.blood_pressure if visit.vitals else '120/80' }}" style="background:var(--input-bg);" oninput="updateCDSS()"/>
+          </div>
+          <div class="field">
+            <label>Heart Rate (bpm)</label>
+            <input type="number" id="vital_hr" value="{{ visit.vitals.heart_rate if visit.vitals else 72 }}" style="background:var(--input-bg);" oninput="updateCDSS()"/>
+          </div>
+          <div class="field">
+            <label>Temperature (°F)</label>
+            <input type="text" id="vital_temp" value="{{ visit.vitals.temperature if visit.vitals else 98.6 }}" style="background:var(--input-bg);" oninput="updateCDSS()"/>
+          </div>
+          <div class="field">
+            <label>O2 Saturation (%)</label>
+            <input type="number" id="vital_o2" value="{{ visit.vitals.o2_saturation if visit.vitals else 98 }}" style="background:var(--input-bg);" oninput="updateCDSS()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widget 2: Symptom Severity Trend Curve (SVG) -->
+      <div class="card">
+        <h2>📈 Pain Scale Intensity Trend</h2>
+        <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:1.25rem; margin-top:0.5rem;">
+          <svg viewBox="0 0 300 80" width="100%" height="80">
+            <line x1="20" y1="60" x2="280" y2="60" stroke="#30363d" stroke-width="1" />
+            <line x1="20" y1="20" x2="20" y2="60" stroke="#30363d" stroke-width="1" />
+            <line x1="20" y1="40" x2="280" y2="40" stroke="#30363d" stroke-dasharray="2 2" />
+            <line x1="20" y1="20" x2="280" y2="20" stroke="#30363d" stroke-dasharray="2 2" />
+            <text x="282" y="63" fill="var(--muted)" font-size="8">T-0</text>
+            <text x="8" y="23" fill="var(--muted)" font-size="8">10</text>
+            <text x="8" y="43" fill="var(--muted)" font-size="8">5</text>
+            <text x="8" y="63" fill="var(--muted)" font-size="8">0</text>
+            {% set pain = visit.symptoms.pain_scale if visit.symptoms else 0 %}
+            {% set cy_val = 60 - (pain * 4) %}
+            <path d="M 20 60 Q 150 40 280 {{ cy_val }}" fill="none" stroke="var(--accent)" stroke-width="2" />
+            <circle cx="280" cy="{{ cy_val }}" r="4" fill="var(--accent)" />
+            <circle cx="20" cy="60" r="3" fill="#64748b" />
+          </svg>
+          <span style="font-size:0.7rem; color:var(--muted); display:block; text-align:center; margin-top:0.4rem;">
+            Intake Pain: {{ visit.symptoms.pain_scale if visit.symptoms else 0 }}/10 &middot; Duration: {{ visit.symptoms.duration_days if visit.symptoms else 0 }} days
+          </span>
+        </div>
+      </div>
+
+      <!-- Widget 3: Clinical Decision Support (CDSS) Alerts -->
+      <div class="card" id="cdssPanel" style="border-left: 3px solid var(--accent); background: rgba(88,166,255,0.02);">
+        <h2>🩺 Clinical Decision Support (CDSS)</h2>
+        <div id="cdssList" style="display:flex; flex-direction:column; gap:0.5rem; font-size:0.85rem; color:var(--muted); line-height:1.4;">
+          <div style="color:var(--muted); font-style:italic;">Real-time safety rules engine active...</div>
+        </div>
+      </div>
+
+      <!-- Widget 4: Dictation Assistant Simulator -->
+      <div class="card">
+        <h2>🎙️ Voice Dictation Assistant</h2>
+        <p style="font-size:0.75rem; color:var(--muted); margin-bottom:0.75rem;">Simulate dictating notes or instructions directly into chart fields.</p>
+        <button type="button" class="add-med-btn" id="dictateBtn" onclick="simulateDictation()" style="margin-top:0; border-style:solid; display:flex; align-items:center; justify-content:center; gap:0.4rem; height: 38px;">
+          <span>🎙️</span> Start Clinical Dictation
+        </button>
+      </div>
+
+      <!-- Widget 5: Compliance Audit Trail -->
+      <div class="card">
+        <h2>🔒 Visit Event Compliance Trail</h2>
+        <div style="max-height:160px; overflow-y:auto; display:flex; flex-direction:column; gap:0.45rem; margin-top:0.5rem;" id="auditTrail">
+          {% if visit.audit_logs %}
+            {% for log in visit.audit_logs %}
+              <div style="font-size:0.72rem; border-bottom:1px solid var(--border); padding-bottom:0.3rem; text-align: left;">
+                <span style="color:var(--accent);">[{{ log.timestamp.split('T')[1][:5] }}]</span>
+                <strong style="color:var(--text);">{{ log.event_type }}</strong>: {{ log.description }}
+              </div>
+            {% endfor %}
+          {% else %}
+            <div style="font-size:0.78rem; color:var(--muted); font-style:italic;">No historical events recorded.</div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div> <!-- Close form-right -->
+  </form>
+
+    <div class="error-msg" id="errMsg"></div>
+    <div class="success" id="successMsg">
+      ✅ Visit updated successfully! &nbsp;&nbsp;&nbsp;&nbsp;
+      <a href="/doctor/report/{{ patient_id }}/{{ visit_id }}" class="btn-action" style="background:#21262d; border-color:#30363d; color:#58a6ff; font-weight:600; text-decoration:none;">
+        📄 View/Print Discharge Summary Report Card →
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Pre-populate medications from existing visit data
+    const existingMeds = {{ visit.medications | tojson }};
+    existingMeds.forEach(m => addMedRow(m));
+
+    function toggleSurgery(cb) {
+      document.getElementById('surgeryType').classList.toggle('visible', cb.checked);
+    }
+
+    let medCount = 0;
+    function addMedRow(data = {}) {
+      medCount++;
+      const id = medCount;
+      const div = document.createElement('div');
+      div.className = 'med-row';
+      div.id = `med-${id}`;
+      div.innerHTML = `
+        <button type="button" class="remove-med" onclick="removeMed(${id})">✕</button>
+        <div class="grid-3" style="margin-bottom:0.75rem;">
+          <div class="field">
+            <label>Drug Name</label>
+            <input type="text" name="med_name_${id}" placeholder="e.g. Amoxicillin" value="${data.name||''}" required/>
+          </div>
+          <div class="field">
+            <label>Dose</label>
+            <input type="text" name="med_dose_${id}" placeholder="e.g. 500 mg" value="${data.dose||''}" required/>
+          </div>
+          <div class="field">
+            <label>Frequency</label>
+            <input type="text" name="med_freq_${id}" placeholder="e.g. Twice daily" value="${data.frequency||''}" required/>
+          </div>
+        </div>
+        <div class="field">
+          <label>Timing</label>
+          <select name="med_timing_${id}">
+            <option value="before_food" ${(data.timing||'')==='before_food'?'selected':''}>Before Food</option>
+            <option value="after_food" ${(data.timing||'')==='after_food'?'selected':''}>After Food</option>
+          </select>
+        </div>
+      `;
+      document.getElementById('med-list').appendChild(div);
+    }
+
+    function removeMed(id) {
+      const el = document.getElementById(`med-${id}`);
+      if (el) el.remove();
+    }
+
+    function collectMeds() {
+      const rows = document.querySelectorAll('.med-row');
+      const meds = [];
+      rows.forEach(row => {
+        const id = row.id.replace('med-', '');
+        const name = row.querySelector(`[name="med_name_${id}"]`).value.trim();
+        const dose = row.querySelector(`[name="med_dose_${id}"]`).value.trim();
+        const freq = row.querySelector(`[name="med_freq_${id}"]`).value.trim();
+        const timing = row.querySelector(`[name="med_timing_${id}"]`).value;
+        if (name) meds.push({ name, dose, frequency: freq, timing });
+      });
+      return meds;
+    }
+
+    document.getElementById('doctorForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true; btn.textContent = 'Saving…';
+      document.getElementById('errMsg').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'none';
+
+      const payload = {
+        diagnosis: document.getElementById('diagnosis').value.trim(),
+        doctor_notes: document.getElementById('doctor_notes').value.trim(),
+        medications: collectMeds(),
+        is_post_surgical: document.getElementById('is_post_surgical').checked,
+        surgery_type: document.getElementById('surgery_type').value || null,
+        vitals: {
+          blood_pressure: document.getElementById('vital_bp').value.trim(),
+          heart_rate: parseInt(document.getElementById('vital_hr').value) || 72,
+          temperature: parseFloat(document.getElementById('vital_temp').value) || 98.6,
+          o2_saturation: parseInt(document.getElementById('vital_o2').value) || 98
+        }
+      };
+
+      try {
+        const res = await fetch('/doctor/{{ patient_id }}/{{ visit_id }}', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Unknown error');
+        document.getElementById('successMsg').style.display = 'block';
+      } catch (err) {
+        const errEl = document.getElementById('errMsg');
+        errEl.textContent = '❌ Error: ' + err.message;
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save & Update Visit →';
+      }
+    });
+
+    // Real-time Clinical Decision Support System (CDSS)
+    const patientAge = {{ patient_age }};
+    const patientName = "{{ patient_name }}";
+
+    function updateCDSS() {
+      const cdssList = document.getElementById('cdssList');
+      const alerts = [];
+
+      // 1. Geriatric safety check
+      if (patientAge >= 65) {
+        alerts.push(`
+          <div style="background: rgba(210,153,34,0.06); border: 1px solid rgba(210,153,34,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--urgent); text-align: left;">
+            👴 <strong>Geriatric Guideline:</strong> Patient is ${patientAge} years old. Ensure renal dosing adjustment and monitor for potential sedative side effects.
+          </div>
+        `);
+      }
+
+      // 2. Cardiac care flag
+      const diagnosis = document.getElementById('diagnosis').value.trim().toLowerCase();
+      const notes = document.getElementById('doctor_notes').value.trim().toLowerCase();
+      const surgeryType = document.getElementById('surgery_type').value;
+      const isPostSurg = document.getElementById('is_post_surgical').checked;
+
+      const hasCardiac = diagnosis.includes('heart') || diagnosis.includes('cardiac') || diagnosis.includes('stroke') || diagnosis.includes('infarction') || diagnosis.includes('angina') || diagnosis.includes('pericarditis') ||
+                         notes.includes('heart') || notes.includes('cardiac') || notes.includes('stroke') || notes.includes('infarction') || notes.includes('angina') || notes.includes('pericarditis') ||
+                         surgeryType === 'cardiac';
+
+      if (hasCardiac) {
+        alerts.push(`
+          <div style="background: rgba(248,81,73,0.06); border: 1px solid rgba(248,81,73,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--emergency); text-align: left;">
+            ❤️ <strong>Cardiac Care Protocol:</strong> Triage safety rules active. Any future report of pain, shortness of breath, or dizziness will immediately trigger a 911 alert.
+          </div>
+        `);
+      }
+
+      // 3. Surgical protocol
+      if (isPostSurg) {
+        alerts.push(`
+          <div style="background: rgba(88,166,255,0.06); border: 1px solid rgba(88,166,255,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--accent); text-align: left;">
+            🔬 <strong>Post-Surgical Care:</strong> Triage severity has been updated. Ensure specific surgical wound management instructions are provided in discharge notes.
+          </div>
+        `);
+      }
+
+      // 4. Vitals Signs Checks
+      const bp = document.getElementById('vital_bp').value.trim();
+      const hr = parseInt(document.getElementById('vital_hr').value) || 72;
+      const temp = parseFloat(document.getElementById('vital_temp').value) || 98.6;
+      const o2 = parseInt(document.getElementById('vital_o2').value) || 98;
+
+      // Extract BP systolic
+      const bpSystolic = parseInt(bp.split('/')[0]) || 120;
+      if (bpSystolic > 140) {
+        alerts.push(`
+          <div style="background: rgba(248,81,73,0.06); border: 1px solid rgba(248,81,73,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--emergency); text-align: left;">
+            ⚠️ <strong>Hypertension Warning:</strong> Elevated systolic blood pressure detected (${bp}). Monitor pressure parameters before initiating vasoactive drugs.
+          </div>
+        `);
+      }
+
+      if (hr > 100) {
+        alerts.push(`
+          <div style="background: rgba(210,153,34,0.06); border: 1px solid rgba(210,153,34,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--urgent); text-align: left;">
+            🏃 <strong>Tachycardia Check:</strong> Elevated heart rate (${hr} bpm). Ensure patient is hydrated and check for underlying fever or infection signs.
+          </div>
+        `);
+      }
+
+      if (temp > 100.4) {
+        alerts.push(`
+          <div style="background: rgba(210,153,34,0.06); border: 1px solid rgba(210,153,34,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--urgent); text-align: left;">
+            🔥 <strong>Pyrexia Flag:</strong> Patient has a fever (${temp} °F). Verify if septic screening or antipyretics are indicated.
+          </div>
+        `);
+      }
+
+      if (o2 < 95) {
+        alerts.push(`
+          <div style="background: rgba(248,81,73,0.06); border: 1px solid rgba(248,81,73,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--emergency); text-align: left;">
+            💨 <strong>Hypoxia Alert:</strong> Low oxygen saturation (${o2}%). Initiate supplemental oxygen support as needed and check lung sounds.
+          </div>
+        `);
+      }
+
+      // 5. Drug interactions check & Copay Estimator
+      const meds = collectMeds();
+      const medNames = meds.map(m => m.name.toLowerCase());
+      
+      const hasAspirin = medNames.some(n => n.includes('aspirin'));
+      const hasAnticoagulant = medNames.some(n => n.includes('warfarin') || n.includes('clopidogrel') || n.includes('apixaban') || n.includes('heparin'));
+      const hasNSAID = medNames.some(n => n.includes('ibuprofen') || n.includes('naproxen') || n.includes('diclofenac') || n.includes('advil') || n.includes('aleve'));
+
+      if (hasAspirin && hasAnticoagulant) {
+        alerts.push(`
+          <div style="background: rgba(248,81,73,0.06); border: 1px solid rgba(248,81,73,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--emergency); text-align: left;">
+            ⚠️ <strong>Critical Drug Interaction:</strong> Concomitant use of Aspirin and an Anticoagulant detected. Significantly increases hemorrhage risk. Verify necessity.
+          </div>
+        `);
+      }
+
+      if (hasAspirin && hasNSAID) {
+        alerts.push(`
+          <div style="background: rgba(210,153,34,0.06); border: 1px solid rgba(210,153,34,0.3); border-radius: 6px; padding: 0.5rem 0.75rem; color: var(--urgent); text-align: left;">
+            ⚠️ <strong>Dosing Guideline:</strong> Concomitant NSAID usage may reduce antiplatelet efficacy of Aspirin. Space NSAID dose at least 2 hours after Aspirin.
+          </div>
+        `);
+      }
+
+      // Copay Estimations list
+      if (meds.length > 0) {
+        let copayHtml = `
+          <div style="background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 0.65rem 0.75rem; margin-top: 0.5rem; text-align: left;">
+            <strong style="color:var(--text); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.02em; display:block; margin-bottom:0.25rem;">💰 Real-Time Pharmacy Copay Estimates</strong>
+            <ul style="padding-left:1.1rem; font-size:0.78rem; display:flex; flex-direction:column; gap:0.2rem;">
+        `;
+        meds.forEach(m => {
+          const nameLower = m.name.toLowerCase();
+          let price = "$25.00";
+          let status = "Requires Pre-Auth";
+          if (nameLower.includes('aspirin') || nameLower.includes('crocin')) {
+            price = "$4.00";
+            status = "Approved (Tier 1)";
+          } else if (nameLower.includes('warfarin') || nameLower.includes('amoxicillin')) {
+            price = "$8.00";
+            status = "Approved (Tier 2)";
+          }
+          copayHtml += `<li>${m.name}: <strong>${price}</strong> &middot; <span style="color:var(--accent); font-weight:600;">${status}</span></li>`;
+        });
+        copayHtml += `</ul></div>`;
+        alerts.push(copayHtml);
+      }
+
+      // Render alerts
+      if (alerts.length > 0) {
+        cdssList.innerHTML = alerts.join('');
+      } else {
+        cdssList.innerHTML = `<div style="color:var(--muted); font-style:italic;">No active safety alerts or warnings detected for this chart.</div>`;
+      }
+    }
+
+    // Web Speech API / Clinical Voice Dictation Assistant
+    let dictating = false;
+    function simulateDictation() {
+      const dictateBtn = document.getElementById('dictateBtn');
+      const notesField = document.getElementById('doctor_notes');
+      
+      if (dictating) return;
+
+      // Try browser Web Speech API
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        try {
+          const recognition = new SpeechRecognition();
+          recognition.continuous = false;
+          recognition.interimResults = true;
+          recognition.lang = 'en-US';
+
+          dictating = true;
+          dictateBtn.innerHTML = `<span>🔴</span> Listening (Speak now)...`;
+          dictateBtn.style.borderColor = 'var(--emergency)';
+          dictateBtn.style.color = 'var(--emergency)';
+
+          recognition.onresult = (event) => {
+            const transcript = Array.from(event.results)
+              .map(result => result[0].transcript)
+              .join('');
+            notesField.value = transcript;
+            updateCDSS();
+          };
+
+          recognition.onerror = (event) => {
+            console.warn('Web Speech Recognition error/denied, switching to fallback simulation:', event.error);
+            recognition.stop();
+            runFallbackDictation();
+          };
+
+          recognition.onend = () => {
+            dictateBtn.innerHTML = `<span>🎙️</span> Start Clinical Dictation`;
+            dictateBtn.style.borderColor = '';
+            dictateBtn.style.color = '';
+            dictating = false;
+            updateCDSS();
+          };
+
+          recognition.start();
+          return;
+        } catch (e) {
+          console.warn('SpeechRecognition failed to start:', e);
+        }
+      }
+
+      runFallbackDictation();
+    }
+
+    function runFallbackDictation() {
+      const dictateBtn = document.getElementById('dictateBtn');
+      const notesField = document.getElementById('doctor_notes');
+
+      dictating = true;
+      dictateBtn.innerHTML = `<span>🎙️</span> Listening (Simulated)...`;
+      dictateBtn.style.borderColor = 'var(--emergency)';
+      dictateBtn.style.color = 'var(--emergency)';
+
+      let progress = 0;
+      const dictText = "Patient reports gradual improvement in overall pain intensity. Healing at the surgical wound site looks clean with no clinical drainage or signs of suture infection. Recommended to continue resting and maintain current medication regimen.";
+      notesField.value = "Dictating: ";
+      
+      const interval = setInterval(() => {
+        notesField.value += dictText.split(" ")[progress] + " ";
+        notesField.scrollTop = notesField.scrollHeight;
+        progress++;
+        if (progress >= dictText.split(" ").length) {
+          clearInterval(interval);
+          notesField.value = notesField.value.replace("Dictating: ", "");
+          dictateBtn.innerHTML = `<span>🎙️</span> Start Clinical Dictation`;
+          dictateBtn.style.borderColor = '';
+          dictateBtn.style.color = '';
+          dictating = false;
+          updateCDSS();
+        }
+      }, 150);
+    }
+
+    // Hook listeners
+    document.getElementById('diagnosis').addEventListener('input', updateCDSS);
+    document.getElementById('doctor_notes').addEventListener('input', updateCDSS);
+    document.getElementById('is_post_surgical').addEventListener('change', updateCDSS);
+    document.getElementById('surgery_type').addEventListener('change', updateCDSS);
+
+    // Observe changes inside the medications list card
+    const observer = new MutationObserver(updateCDSS);
+    observer.observe(document.getElementById('med-list'), { childList: true, subtree: true });
+
+    // Run on initial load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCDSS();
+      const navBtn = document.getElementById('navPatientPortal');
+      if (navBtn) {
+        navBtn.href = (window.location.port === '8000') ? `http://${window.location.hostname}:8080/` : '/';
+      }
+    });
+  </script>
+</body>
+</html>

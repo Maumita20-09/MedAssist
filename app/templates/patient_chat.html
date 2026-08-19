@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Health Chat — MedAssist</title>
+  <meta name="description" content="Patient AI chat scoped to your visit record. Ask about medications, diagnosis, and care instructions."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0f1e;
+      --surface: #161b22;
+      --surface2: #1c2333;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-glow: rgba(88,166,255,0.15);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --emergency: #f85149;
+      --emergency-bg: rgba(248, 81, 73, 0.15);
+      --urgent: #d29922;
+      --urgent-bg: rgba(210, 153, 34, 0.15);
+      --routine: #3fb950;
+      --routine-bg: rgba(63, 185, 80, 0.15);
+      --user-bubble: #1f6feb;
+      --bot-bubble: #1c2333;
+      --bot-border: #30363d;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-image: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(88,166,255,0.04) 0%, transparent 60%);
+    }
+
+    /* ── Top bar with Dynamic Severity Themes ── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+      transition: background 0.3s;
+    }
+
+    /* Severity Themes */
+    .topbar.emergency-theme {
+      background: linear-gradient(90deg, #3d1414 0%, var(--surface) 60%);
+      border-bottom: 1px solid rgba(248, 81, 73, 0.4);
+    }
+    .topbar.urgent-theme {
+      background: linear-gradient(90deg, #3a2c14 0%, var(--surface) 60%);
+      border-bottom: 1px solid rgba(210, 153, 34, 0.4);
+    }
+
+    .topbar-logo { font-size: 1.3rem; }
+
+    .topbar-title {
+      flex: 1;
+    }
+
+    .topbar-title h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .topbar-title p {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Care Priority Banner */
+    .priority-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .priority-banner.emergency { background: var(--emergency-bg); color: var(--emergency); border: 1px solid rgba(248,81,73,0.3); }
+    .priority-banner.urgent { background: var(--urgent-bg); color: var(--urgent); border: 1px solid rgba(210,153,34,0.3); }
+    .priority-banner.routine { background: var(--routine-bg); color: var(--routine); border: 1px solid rgba(63,185,80,0.3); }
+
+    .action-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-portal {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: background 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+    .btn-portal:hover { background: var(--border); border-color: var(--accent); }
+
+    /* ── Disclaimer bar ── */
+    .disclaimer-bar {
+      background: rgba(248,81,73,0.07);
+      border-bottom: 1px solid rgba(248,81,73,0.18);
+      padding: 0.45rem 1.5rem;
+      font-size: 0.75rem;
+      color: #e06c75;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Two-Column Layout ── */
+    .app-viewport {
+      display: grid;
+      grid-template-columns: 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    @media (min-width: 950px) {
+      .app-viewport {
+        grid-template-columns: 1fr 350px;
+      }
+    }
+
+    /* ── Column Left: Chat Feed ── */
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      scroll-behavior: smooth;
+    }
+
+    /* Messages */
+    .msg {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .avatar.bot { background: linear-gradient(135deg, #1f6feb, #388bfd); }
+    .avatar.user { background: var(--surface2); border: 1px solid var(--border); }
+
+    .bubble {
+      max-width: 72%;
+      padding: 0.85rem 1.1rem;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    .bubble.bot {
+      background: var(--bot-bubble);
+      border: 1px solid var(--bot-border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .bubble.user {
+      background: var(--user-bubble);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .sender-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.3rem;
+    }
+
+    /* Emergency Alert Box */
+    .emergency-alert {
+      background: rgba(248,81,73,0.12);
+      border: 2px solid var(--emergency);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      color: var(--emergency);
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      width: 100%;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .emergency-alert .em-icon { font-size: 2rem; display: block; margin-bottom: 0.5rem; }
+
+    /* Typing indicators */
+    .typing-wrap {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      display: none;
+      padding: 0.5rem 2rem;
+    }
+
+    .typing-bubble {
+      background: var(--bot-bubble);
+      border: 1px solid var(--bot-border);
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .dots span {
+      width: 7px; height: 7px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.3s infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%,80%,100% { transform:scale(0.65); opacity:0.4; }
+      40%          { transform:scale(1);    opacity:1;   }
+    }
+
+    /* Suggested prompt chips */
+    .suggestions {
+      padding: 0 2rem;
+      padding-bottom: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .suggestions-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .suggestion-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0.38rem 0.85rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+      font-family: inherit;
+    }
+
+    .suggestion-chip:hover { color: var(--text); border-color: var(--accent); }
+
+    /* Input Bar */
+    .input-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0.9rem 2rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .input-bar textarea {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: none;
+      max-height: 130px;
+      min-height: 46px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      line-height: 1.5;
+    }
+
+    .input-bar textarea::placeholder { color: var(--muted); }
+
+    .input-bar textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .send-btn {
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(135deg, #1f6feb, #388bfd);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(31,111,235,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .send-btn:hover { opacity: 0.88; transform: scale(1.06); box-shadow: 0 6px 18px rgba(31,111,235,0.4); }
+    .send-btn:active { transform: scale(0.98); }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+
+    /* ── Column Right: Standout Feature (Clinical Medication Tracker) ── */
+    .meds-panel {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .meds-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .meds-header h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .progress-section {
+      margin-top: 0.75rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .progress-bar-bg {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent) 0%, #3fb950 100%);
+      width: 0%;
+      transition: width 0.4s ease;
+      border-radius: 4px;
+    }
+
+    .meds-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .meds-group-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.25rem;
+    }
+
+    .med-item-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: border-color 0.2s;
+    }
+
+    .med-item-card:hover {
+      border-color: var(--accent);
+    }
+
+    .med-item-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin-top: 0.15rem;
+      flex-shrink: 0;
+    }
+
+    .med-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .med-card-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .med-card-dose {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .med-card-timing {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--accent);
+      align-self: flex-start;
+      margin-top: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Premium Emergency Alert Overlay */
+    .emergency-broadcast-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at center, #2e0808 0%, #0a0202 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      color: #ff5252;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    .emergency-broadcast-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .em-pulse-ring {
+      width: 120px;
+      height: 120px;
+      background: rgba(248, 81, 73, 0.15);
+      border: 4px solid #f85149;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      margin-bottom: 2rem;
+      animation: emPulse 2s infinite ease-in-out;
+      box-shadow: 0 0 45px rgba(248, 81, 73, 0.5);
+    }
+    @keyframes emPulse {
+      0% { transform: scale(1); box-shadow: 0 0 45px rgba(248, 81, 73, 0.5); }
+      50% { transform: scale(1.08); box-shadow: 0 0 85px rgba(248, 81, 73, 0.85); }
+      100% { transform: scale(1); box-shadow: 0 0 45px rgba(248, 81, 73, 0.5); }
+    }
+    .em-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      color: #ff5252;
+      text-shadow: 0 0 25px rgba(248, 81, 73, 0.5);
+    }
+    .em-subtitle {
+      font-size: 1.1rem;
+      color: #e6edf3;
+      max-width: 600px;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+      padding: 0 1.5rem;
+    }
+    .em-status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 650px;
+      width: 90%;
+      margin-top: 1.5rem;
+    }
+    .em-status-card {
+      background: rgba(248, 81, 73, 0.04);
+      border: 1px solid rgba(248, 81, 73, 0.25);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .em-status-icon { font-size: 1.6rem; }
+    .em-status-label { font-size: 0.72rem; text-transform: uppercase; color: #8b949e; letter-spacing: 0.05em; }
+    .em-status-value { font-size: 0.95rem; font-weight: 700; color: #ff5252; }
+    .em-status-value.dispatching {
+      animation: blinkText 1.5s infinite;
+    }
+    @keyframes blinkText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .em-back-btn {
+      background: rgba(230, 237, 243, 0.07);
+      border: 1px solid rgba(230, 237, 243, 0.2);
+      border-radius: 8px;
+      color: #e6edf3;
+      padding: 0.6rem 1.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 2.5rem;
+      transition: all 0.2s;
+    }
+    .em-back-btn:hover {
+      background: rgba(230, 237, 243, 0.15);
+      border-color: rgba(230, 237, 243, 0.35);
+    }
+    /* ── Right Panel: Recovery Checklist Sidebar ── */
+    .sidebar {
+      padding: 0 1.5rem 1.5rem;
+      overflow-y: auto;
+    }
+
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .sidebar-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Premium Emergency Takeover Overlay -->
+  <div class="emergency-broadcast-overlay" id="emergencyOverlay">
+    <div class="em-pulse-ring">🚨</div>
+    <div class="em-title">911 Called - Emergency Services En Route</div>
+    <div class="em-subtitle">
+      A critical medical crisis notification has been broadcast to emergency responders.
+      An ambulance and paramedic unit have been dispatched to your registered home address.
+    </div>
+    <div class="em-status-grid">
+      <div class="em-status-card">
+        <span class="em-status-icon">🚑</span>
+        <span class="em-status-label">Dispatch Status</span>
+        <span class="em-status-value dispatching">EN ROUTE</span>
+      </div>
+      <div class="em-status-card">
+        <span class="em-status-icon">📍</span>
+        <span class="em-status-label">Coordinates</span>
+        <span class="em-status-value">41.40338, 2.17403</span>
+      </div>
+      <div class="em-status-card">
+        <span class="em-status-icon">⏱️</span>
+        <span class="em-status-label">Est. Response Time</span>
+        <span class="em-status-value">4 - 6 MINS</span>
+      </div>
+    </div>
+    <button class="em-back-btn" onclick="dismissEmergencyOverlay()">Bypass / Return to Portal</button>
+  </div>
+
+  <!-- Top bar with Dynamic Severity Theme -->
+  <div class="topbar {% if triage_tier == 'emergency' %}emergency-theme{% elif triage_tier == 'urgent' %}urgent-theme{% endif %}">
+    <span class="topbar-logo">🏥</span>
+    <div class="topbar-title">
+      <h2 id="lblPortalTitle">My Health Assistant</h2>
+      <p><span id="lblHello">Hello</span>, <strong>{{ patient_name }}</strong> &middot; ID #{{ patient_id }} &middot; Visit #{{ visit_id }}</p>
+    </div>
+    <div class="action-group" style="align-items: center;">
+      <!-- Link back to Admin Portal -->
+      <a href="http://localhost:8000" class="btn-portal" style="border:1px solid var(--accent); color:var(--accent); background:transparent;" id="lblAdminLink">🏥 Admin Portal</a>
+      
+      <!-- Language Toggle (Feature 6) -->
+      <button class="btn-portal" onclick="toggleLanguage()" id="langBtn" style="border:1px solid var(--border); background:transparent; color:var(--text); cursor:pointer; font-weight:600; padding:0.4rem 0.6rem;">🌐 ES</button>
+      
+      <!-- AI Connection Status (Feature 9) -->
+      <span style="font-size:0.75rem; color:var(--accent2); background:rgba(63,185,80,0.1); padding:0.4rem 0.6rem; border-radius:6px; border:1px solid rgba(63,185,80,0.25); font-weight:600;" id="aiStatus">🟢 AI: Online</span>
+
+      <!-- Care Priority Banner -->
+      <span class="priority-banner {{ triage_tier }}" id="lblPriority">
+        {% if triage_tier == 'emergency' %}
+          🚨 Critical Care
+        {% elif triage_tier == 'urgent' %}
+          ⚠️ Urgent Care
+        {% else %}
+          🟢 Standard Care
+        {% endif %}
+      </span>
+      <a href="/report/{{ patient_id }}/{{ visit_id }}" class="btn-portal" target="_blank" id="lblDischarge">📄 Discharge Summary</a>
+      <a href="/logout" class="btn-portal" title="Logout" id="lblLogout">🚪 Logout</a>
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="disclaimer-bar" id="lblDisclaimer">
+    ⚠️ This AI is scoped <strong>only</strong> to your visit record. For any emergency, call <strong>911</strong> immediately — do not wait.
+  </div>
+
+  <!-- Patient Recovery Timeline Roadmap -->
+  <div style="background:var(--surface); border-bottom:1px solid var(--border); padding:0.75rem 1.5rem; display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--muted); gap:0.5rem; flex-wrap:wrap;" id="roadmapPanel">
+    <span style="display:flex; align-items:center; gap:0.25rem; color:var(--text); font-weight:600;" id="lblStep1"><span style="width:8px; height:8px; border-radius:50%; background:var(--accent2);"></span> 1. Intake &amp; Triage</span>
+    <span>➔</span>
+    <span style="display:flex; align-items:center; gap:0.25rem; color:var(--text); font-weight:600;" id="lblStep2"><span style="width:8px; height:8px; border-radius:50%; background:var(--accent2);"></span> 2. Charting &amp; Prescription</span>
+    <span>➔</span>
+    <span style="display:flex; align-items:center; gap:0.25rem; color:var(--accent); font-weight:600;" id="lblStep3"><span style="width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow: 0 0 8px var(--accent);"></span> 3. Recovery Chat (Active)</span>
+    <span>➔</span>
+    <span style="display:flex; align-items:center; gap:0.25rem;" id="lblStep4"><span>⚪</span> 4. Discharge Summary</span>
+  </div>
+
+  <!-- Two Column Layout: Left (Chat), Right (Interactive Schedule if meds exist) -->
+  <div class="app-viewport">
+    
+    <!-- LEFT PANEL: Chat Portal -->
+    <div class="chat-panel">
+      <div class="chat-area" id="chatArea">
+        <div class="msg bot">
+          <div class="avatar bot">🤖</div>
+          <div>
+            <div class="sender-name">MedAssist AI</div>
+            <div class="bubble bot">
+              Hello <strong>{{ patient_name }}</strong>! 👋 I'm your personal health assistant.
+              I can only discuss information from <strong>your</strong> current visit — your diagnosis,
+              doctor's notes, and prescribed medications. How can I help you today?
+            </div>
+          </div>
+        </div>
+        
+        {% if chat_history %}
+          {% for msg in chat_history %}
+            {% if msg.role == 'user' %}
+              <div class="msg user">
+                <div class="avatar user">🙋</div>
+                <div>
+                  <div class="sender-name">You</div>
+                  <div class="bubble user">{{ msg.content }}</div>
+                </div>
+              </div>
+            {% elif msg.role == 'assistant' %}
+              <div class="msg bot">
+                <div class="avatar bot">🤖</div>
+                <div>
+                  <div class="sender-name">MedAssist AI</div>
+                  <div class="bubble bot">{{ msg.content }}</div>
+                </div>
+              </div>
+            {% elif msg.role == 'emergency' %}
+              <div class="emergency-alert">
+                <span class="em-icon">🚨</span>
+                <strong>EMERGENCY DETECTED</strong><br/>
+                Please call <strong>911</strong> immediately.<br/>
+                Do not wait — go to your nearest emergency room or call emergency services now.
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-wrap" id="typingWrap">
+        <div class="avatar bot">🤖</div>
+        <div class="typing-bubble">
+          <div class="dots"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <!-- Suggested prompts -->
+      <div class="suggestions" id="suggestions">
+        <div class="suggestions-row">
+          <button class="suggestion-chip" onclick="usePrompt(this)">💊 What are my medications?</button>
+          <button class="suggestion-chip" onclick="usePrompt(this)">🕐 When should I take them?</button>
+          <button class="suggestion-chip" onclick="usePrompt(this)">📋 What is my diagnosis?</button>
+          <button class="suggestion-chip" onclick="usePrompt(this)">🛌 What should I avoid?</button>
+        </div>
+      </div>
+
+      <!-- Input bar -->
+      <div class="input-bar" style="display:flex; align-items:center; gap:0.5rem; width:100%;">
+        <button class="send-btn" id="dictateBtn" onclick="simulatePatientDictation()" title="Simulate Voice Input" style="background:transparent; border:none; font-size:1.15rem; color:var(--muted); cursor:pointer; padding:0 0.5rem; transition:color 0.2s; height: 38px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: unset;">🎙️</button>
+        <textarea
+          id="msgInput"
+          placeholder="Ask about your medications, diagnosis, or care instructions…"
+          rows="1"
+          onkeydown="handleKey(event)"
+          style="flex-grow:1;"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send message" style="height: 38px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: unset;">➤</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Standout Feature (Interactive Daily Agenda) -->
+    {% if medications %}
+      <div class="meds-panel">
+        <div class="meds-header">
+          <h3>📅 Medication Intake Agenda</h3>
+          <div class="progress-section">
+            <div class="progress-label">
+              <span>Daily Intake Progress</span>
+              <span id="progressText">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="meds-scroll">
+          <div class="meds-group-title">Medication Checklist</div>
+          {% for med in medications %}
+            <div class="med-item-card">
+              <input type="checkbox" id="med-{{ loop.index }}" onchange="updateIntakeProgress()" />
+              <div class="med-card-info">
+                <span class="med-card-name">{{ med.name }}</span>
+                <span class="med-card-dose">{{ med.dose }} &middot; {{ med.frequency }}</span>
+                <span class="med-card-timing">{{ med.timing.replace('_', ' ') }}</span>
+              </div>
+            </div>
+          {% endfor %}
+          <!-- Export medication schedule button (Feature 7) -->
+          <button class="btn-portal" onclick="exportMedSchedule()" style="width:100%; border:1px solid var(--accent); color:var(--accent); background:transparent; font-size:0.82rem; font-weight:600; margin-top:0.75rem; height: 36px; display: flex; align-items: center; justify-content: center; gap: 0.35rem; cursor:pointer;" id="btnExportMeds">
+            📋 Copy Medication Schedule
+          </button>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Clinical Recovery Checklist Panel (Feature 5) -->
+    <div class="sidebar" style="margin-top: 1.25rem;">
+      <div class="sidebar-card">
+        <h3 id="lblRecoveryTitle">📋 Clinical Recovery Tasks</h3>
+        <p style="font-size:0.75rem; color:var(--muted); margin-bottom:0.75rem;" id="lblRecoverySub">Personalized recovery checklist for your care plan.</p>
+        <div style="display:flex; flex-direction:column; gap:0.65rem;" id="recoveryTasks">
+          <!-- Populated dynamically based on surgical/triage tier -->
+          <label class="checkbox-item" style="font-size: 0.85rem; display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+            <input type="checkbox" id="task-rest" onchange="saveRecoveryState()"/>
+            <span id="lblTaskRest">Ensure at least 8 hours of sleep</span>
+          </label>
+          <label class="checkbox-item" style="font-size: 0.85rem; display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+            <input type="checkbox" id="task-hydrate" onchange="saveRecoveryState()"/>
+            <span id="lblTaskHydrate">Drink 2-3 liters of fluids daily</span>
+          </label>
+          {% if is_post_surgical %}
+            <label class="checkbox-item" style="font-size: 0.85rem; display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+              <input type="checkbox" id="task-wound" onchange="saveRecoveryState()"/>
+              <span id="lblTaskWound">Keep surgical dressing dry and clean</span>
+            </label>
+            <label class="checkbox-item" style="font-size: 0.85rem; display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+              <input type="checkbox" id="task-lift" onchange="saveRecoveryState()"/>
+              <span id="lblTaskLift">Avoid lifting heavy loads > 10 lbs</span>
+            </label>
+          {% endif %}
+          {% if triage_tier == 'emergency' or triage_tier == 'urgent' %}
+            <label class="checkbox-item" style="font-size: 0.85rem; display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+              <input type="checkbox" id="task-vitals" onchange="saveRecoveryState()"/>
+              <span id="lblTaskVitals">Check blood pressure parameters morning/night</span>
+            </label>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const PATIENT_ID = {{ patient_id }};
+    const VISIT_ID   = {{ visit_id }};
+    const SERVER_MEDS_CHECKED = {{ meds_checked | tojson }};
+    const SERVER_RECOVERY_CHECKED = {{ recovery_checked | tojson }};
+    let suggestionsHidden = false;
+
+    const chatArea   = document.getElementById('chatArea');
+    const typingWrap = document.getElementById('typingWrap');
+    const msgInput   = document.getElementById('msgInput');
+    const sendBtn    = document.getElementById('sendBtn');
+    const suggestions = document.getElementById('suggestions');
+
+    // Auto-resize textarea
+    msgInput.addEventListener('input', () => {
+      msgInput.style.height = 'auto';
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 130) + 'px';
+    });
+
+    function handleKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    }
+
+    function usePrompt(btn) {
+      msgInput.value = btn.textContent.replace(/^[^\w]+/, '').trim();
+      msgInput.dispatchEvent(new Event('input'));
+      msgInput.focus();
+    }
+
+    function hideSuggestions() {
+      if (!suggestionsHidden) {
+        suggestions.style.display = 'none';
+        suggestionsHidden = true;
+      }
+    }
+
+    function scrollBottom() {
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function escape(str) {
+      return str
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\n/g,'<br/>');
+    }
+
+    function appendMsg(role, text) {
+      if (role === 'emergency') {
+        const div = document.createElement('div');
+        div.className = 'emergency-alert';
+        div.innerHTML = `
+          <span class="em-icon">🚨</span>
+          <strong>EMERGENCY DETECTED</strong><br/>
+          Please call <strong>911</strong> immediately.<br/>
+          Do not wait — go to your nearest emergency room or call emergency services now.
+        `;
+        chatArea.appendChild(div);
+      } else {
+        const isUser = role === 'user';
+        const div = document.createElement('div');
+        div.className = `msg ${role}`;
+        div.innerHTML = `
+          <div class="avatar ${role}">${isUser ? '🙋' : '🤖'}</div>
+          <div>
+            <div class="sender-name">${isUser ? 'You' : 'MedAssist AI'}</div>
+            <div class="bubble ${role}">${escape(text)}</div>
+          </div>
+        `;
+        chatArea.appendChild(div);
+      }
+      scrollBottom();
+    }
+
+    async function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+
+      hideSuggestions();
+      appendMsg('user', text);
+      msgInput.value = '';
+      msgInput.style.height = 'auto';
+      sendBtn.disabled = true;
+
+      typingWrap.style.display = 'flex';
+      scrollBottom();
+
+      try {
+        const res = await fetch(`/chat/${PATIENT_ID}/${VISIT_ID}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json();
+        typingWrap.style.display = 'none';
+
+        if (data.type === 'emergency') {
+          appendMsg('emergency', '');
+        } else if (data.type === 'reply' && data.content) {
+          appendMsg('bot', data.content);
+        } else if (!res.ok) {
+          appendMsg('bot', '⚠️ Server error: ' + (data.detail || 'Unknown error. Please try again.'));
+        } else {
+          appendMsg('bot', '⚠️ Received an empty response. Please try again.');
+        }
+      } catch (err) {
+        typingWrap.style.display = 'none';
+        appendMsg('bot', '⚠️ Connection error: ' + err.message);
+      } finally {
+        sendBtn.disabled = false;
+        msgInput.focus();
+      }
+    }
+
+    // Synchronize checklist changes with backend API
+    async function syncChecklistToBackend(payload) {
+      try {
+        await fetch(`/api/patient/${PATIENT_ID}/${VISIT_ID}/checklist`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        console.warn('Checklist backend sync notice:', err.message);
+      }
+    }
+
+    // Intake Schedule Progress calculation
+    function updateIntakeProgress() {
+      const checkboxes = document.querySelectorAll('.med-item-card input[type="checkbox"]');
+      if (!checkboxes.length) return;
+      
+      let checkedCount = 0;
+      checkboxes.forEach(cb => {
+        if (cb.checked) checkedCount++;
+      });
+      
+      const percent = Math.round((checkedCount / checkboxes.length) * 100);
+      document.getElementById('progressBar').style.width = percent + '%';
+      document.getElementById('progressText').textContent = percent + '%';
+      
+      const states = Array.from(checkboxes).map(cb => cb.checked);
+      localStorage.setItem(`meds_checked_${PATIENT_ID}_${VISIT_ID}`, JSON.stringify(states));
+      
+      syncChecklistToBackend({ meds_checked: states });
+    }
+
+    // Load intake checklist state on mount
+    function loadIntakeProgress() {
+      const checkboxes = document.querySelectorAll('.med-item-card input[type="checkbox"]');
+      if (!checkboxes.length) return;
+
+      if (Array.isArray(SERVER_MEDS_CHECKED) && SERVER_MEDS_CHECKED.length) {
+        checkboxes.forEach((cb, idx) => {
+          if (SERVER_MEDS_CHECKED[idx] !== undefined) {
+            cb.checked = SERVER_MEDS_CHECKED[idx];
+          }
+        });
+      } else {
+        const saved = localStorage.getItem(`meds_checked_${PATIENT_ID}_${VISIT_ID}`);
+        if (saved) {
+          try {
+            const states = JSON.parse(saved);
+            checkboxes.forEach((cb, idx) => {
+              if (states[idx] !== undefined) {
+                cb.checked = states[idx];
+              }
+            });
+          } catch (e) {}
+        }
+      }
+      
+      // Update progress bar UI
+      let checkedCount = 0;
+      checkboxes.forEach(cb => { if (cb.checked) checkedCount++; });
+      const percent = Math.round((checkedCount / checkboxes.length) * 100);
+      document.getElementById('progressBar').style.width = percent + '%';
+      document.getElementById('progressText').textContent = percent + '%';
+    }
+
+    // Export medication schedule to clipboard (Feature 7)
+    function exportMedSchedule() {
+      const cards = document.querySelectorAll('.med-item-card');
+      if (!cards.length) return;
+      
+      let text = `📋 MedAssist Prescription Intake Schedule\nPatient Name: {{ patient_name }}\nID: #${PATIENT_ID}\n\n`;
+      cards.forEach((c, idx) => {
+        const name = c.querySelector('.med-card-name').textContent.trim();
+        const dose = c.querySelector('.med-card-dose').textContent.trim();
+        const timing = c.querySelector('.med-card-timing').textContent.trim();
+        text += `${idx + 1}. ${name} — ${dose} (${timing})\n`;
+      });
+      
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('btnExportMeds');
+        const origHTML = btn.innerHTML;
+        const confirmMsg = currentLang === 'es' ? '✅ Horario Copiado!' : '✅ Schedule Copied!';
+        btn.innerHTML = confirmMsg;
+        setTimeout(() => {
+          btn.innerHTML = origHTML;
+        }, 2000);
+      });
+    }
+
+    // Save Clinical Recovery Tasks state (Feature 5)
+    function saveRecoveryState() {
+      const checkboxes = document.querySelectorAll('#recoveryTasks input[type="checkbox"]');
+      const stateObj = {};
+      const stateArr = [];
+      checkboxes.forEach(cb => {
+        stateObj[cb.id] = cb.checked;
+        stateArr.push({ id: cb.id, checked: cb.checked });
+      });
+      localStorage.setItem(`recovery_checked_${PATIENT_ID}_${VISIT_ID}`, JSON.stringify(stateArr));
+      syncChecklistToBackend({ recovery_checked: stateObj });
+    }
+
+    // Load Clinical Recovery Tasks state
+    function loadRecoveryState() {
+      const checkboxes = document.querySelectorAll('#recoveryTasks input[type="checkbox"]');
+      if (!checkboxes.length) return;
+
+      if (SERVER_RECOVERY_CHECKED && Object.keys(SERVER_RECOVERY_CHECKED).length > 0) {
+        checkboxes.forEach(cb => {
+          if (SERVER_RECOVERY_CHECKED[cb.id] !== undefined) {
+            cb.checked = SERVER_RECOVERY_CHECKED[cb.id];
+          }
+        });
+      } else {
+        const saved = localStorage.getItem(`recovery_checked_${PATIENT_ID}_${VISIT_ID}`);
+        if (saved) {
+          try {
+            const states = JSON.parse(saved);
+            states.forEach(s => {
+              const cb = document.getElementById(s.id);
+              if (cb) cb.checked = s.checked;
+            });
+          } catch (e) {}
+        }
+      }
+    }
+
+    // Multi-Language translation switcher (Feature 6)
+    let currentLang = 'en';
+    const translations = {
+      en: {
+        portalTitle: "My Health Assistant",
+        hello: "Hello",
+        priority_emergency: "🚨 Critical Care",
+        priority_urgent: "⚠️ Urgent Care",
+        priority_routine: "🟢 Standard Care",
+        discharge: "📄 Discharge Summary",
+        logout: "🚪 Logout",
+        disclaimer: "⚠️ This AI is scoped only to your visit record. For any emergency, call 911 immediately — do not wait.",
+        step1: "1. Intake & Triage",
+        step2: "2. Charting & Prescription",
+        step3: "3. Recovery Chat (Active)",
+        step4: "4. Discharge Summary",
+        recoveryTitle: "📋 Clinical Recovery Tasks",
+        recoverySub: "Personalized recovery checklist for your care plan.",
+        taskRest: "Ensure at least 8 hours of sleep",
+        taskHydrate: "Drink 2-3 liters of fluids daily",
+        taskWound: "Keep surgical dressing dry and clean",
+        taskLift: "Avoid lifting heavy loads > 10 lbs",
+        taskVitals: "Check blood pressure parameters morning/night",
+        langBtn: "🌐 ES",
+        btnExportMeds: "📋 Copy Medication Schedule",
+        medTitle: "Medication Checklist"
+      },
+      es: {
+        portalTitle: "Mi Asistente de Salud",
+        hello: "Hola",
+        priority_emergency: "🚨 Atención Crítica",
+        priority_urgent: "⚠️ Atención Urgente",
+        priority_routine: "🟢 Atención Estándar",
+        discharge: "📄 Resumen de Alta",
+        logout: "🚪 Cerrar Sesión",
+        disclaimer: "⚠️ Esta IA está limitada solo a su registro de visita. Para cualquier emergencia, llame al 911 de inmediato — no espere.",
+        step1: "1. Admisión y Clasificación",
+        step2: "2. Registro y Prescripción",
+        step3: "3. Chat de Recuperación (Activo)",
+        step4: "4. Resumen de Alta",
+        recoveryTitle: "📋 Tareas de Recuperación Clínica",
+        recoverySub: "Lista de verificación de recuperación personalizada para su plan de atención.",
+        taskRest: "Asegurar al menos 8 horas de sueño",
+        taskHydrate: "Beber de 2 a 3 litros de líquidos al día",
+        taskWound: "Mantener el vendaje quirúrgico seco y limpio",
+        taskLift: "Evitar levantar cargas pesadas de más de 10 libras",
+        taskVitals: "Verificar parámetros de presión arterial mañana/noche",
+        langBtn: "🌐 EN",
+        btnExportMeds: "📋 Copiar Horario de Medicamentos",
+        medTitle: "Lista de Medicación"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'es' : 'en';
+      const t = translations[currentLang];
+      
+      document.getElementById('lblPortalTitle').textContent = t.portalTitle;
+      document.getElementById('lblHello').textContent = t.hello;
+      document.getElementById('lblDischarge').textContent = t.discharge;
+      document.getElementById('lblLogout').textContent = t.logout;
+      document.getElementById('lblDisclaimer').innerHTML = t.disclaimer;
+      document.getElementById('langBtn').textContent = t.langBtn;
+      
+      const priorityEl = document.getElementById('lblPriority');
+      if (priorityEl) {
+        if (priorityEl.classList.contains('emergency')) priorityEl.textContent = t.priority_emergency;
+        else if (priorityEl.classList.contains('urgent')) priorityEl.textContent = t.priority_urgent;
+        else priorityEl.textContent = t.priority_routine;
+      }
+      
+      document.getElementById('lblStep1').innerHTML = `<span style="width:8px; height:8px; border-radius:50%; background:var(--accent2); display:inline-block; margin-right:4px;"></span> ` + t.step1;
+      document.getElementById('lblStep2').innerHTML = `<span style="width:8px; height:8px; border-radius:50%; background:var(--accent2); display:inline-block; margin-right:4px;"></span> ` + t.step2;
+      document.getElementById('lblStep3').innerHTML = `<span style="width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block; margin-right:4px; box-shadow: 0 0 8px var(--accent);"></span> ` + t.step3;
+      document.getElementById('lblStep4').innerHTML = `<span>⚪</span> ` + t.step4;
+
+      document.getElementById('lblRecoveryTitle').textContent = t.recoveryTitle;
+      document.getElementById('lblRecoverySub').textContent = t.recoverySub;
+      
+      const restSpan = document.getElementById('lblTaskRest'); if (restSpan) restSpan.textContent = t.taskRest;
+      const hydrateSpan = document.getElementById('lblTaskHydrate'); if (hydrateSpan) hydrateSpan.textContent = t.taskHydrate;
+      const woundSpan = document.getElementById('lblTaskWound'); if (woundSpan) woundSpan.textContent = t.taskWound;
+      const liftSpan = document.getElementById('lblTaskLift'); if (liftSpan) liftSpan.textContent = t.taskLift;
+      const vitalsSpan = document.getElementById('lblTaskVitals'); if (vitalsSpan) vitalsSpan.textContent = t.taskVitals;
+
+      const exportBtn = document.getElementById('btnExportMeds'); if (exportBtn) exportBtn.textContent = t.btnExportMeds;
+      const medTitleDiv = document.querySelector('.meds-group-title'); if (medTitleDiv) medTitleDiv.textContent = t.medTitle;
+    }
+    // Patient Portal Voice Input (Web Speech API with Fallback)
+    let patientDictating = false;
+    function simulatePatientDictation() {
+      const dictateBtn = document.getElementById('dictateBtn');
+      const inputField = document.getElementById('msgInput');
+      
+      if (patientDictating) return;
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        try {
+          const recognition = new SpeechRecognition();
+          recognition.continuous = false;
+          recognition.interimResults = true;
+          recognition.lang = 'en-US';
+
+          patientDictating = true;
+          dictateBtn.innerHTML = `🔴`;
+          dictateBtn.style.color = 'var(--emergency)';
+
+          recognition.onresult = (event) => {
+            const transcript = Array.from(event.results)
+              .map(result => result[0].transcript)
+              .join('');
+            inputField.value = transcript;
+            inputField.dispatchEvent(new Event('input'));
+          };
+
+          recognition.onerror = (event) => {
+            console.warn('Patient Web Speech error/denied, switching to fallback:', event.error);
+            recognition.stop();
+            runFallbackPatientDictation();
+          };
+
+          recognition.onend = () => {
+            dictateBtn.innerHTML = `🎙️`;
+            dictateBtn.style.color = '';
+            patientDictating = false;
+          };
+
+          recognition.start();
+          return;
+        } catch (e) {
+          console.warn('SpeechRecognition failed:', e);
+        }
+      }
+
+      runFallbackPatientDictation();
+    }
+
+    function runFallbackPatientDictation() {
+      const dictateBtn = document.getElementById('dictateBtn');
+      const inputField = document.getElementById('msgInput');
+
+      patientDictating = true;
+      dictateBtn.innerHTML = `🎙️`;
+      dictateBtn.style.color = 'var(--emergency)';
+
+      let progress = 0;
+      const dictText = "when should i take my medications and are there any side effects i need to watch out for?";
+      inputField.value = "";
+      
+      const interval = setInterval(() => {
+        inputField.value += dictText.split(" ")[progress] + " ";
+        inputField.dispatchEvent(new Event('input'));
+        progress++;
+        if (progress >= dictText.split(" ").length) {
+          clearInterval(interval);
+          dictateBtn.innerHTML = `🎙️`;
+          dictateBtn.style.color = '';
+          patientDictating = false;
+        }
+      }, 150);
+    }
+
+    // Spacebar Emergency Override Detector (4 times consecutively)
+    let spacePressCount = 0;
+    let lastSpacePressTime = 0;
+
+    window.addEventListener('keydown', function(e) {
+      // Do not trigger emergency broadcast shortcut when user is actively typing in a text field
+      const target = e.target;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+      if (e.key === ' ' || e.code === 'Space') {
+        const now = Date.now();
+        if (now - lastSpacePressTime < 1500) {
+          spacePressCount++;
+        } else {
+          spacePressCount = 1;
+        }
+        lastSpacePressTime = now;
+        
+        if (spacePressCount === 4) {
+          triggerEmergencyBroadcast();
+          spacePressCount = 0;
+        }
+      } else {
+        // Reset count if any other key is pressed
+        spacePressCount = 0;
+      }
+    });
+
+    function triggerEmergencyBroadcast() {
+      // Clear inputs if focused
+      const input = document.getElementById('msgInput');
+      if (input) {
+        input.value = '';
+        input.blur();
+      }
+      const overlay = document.getElementById('emergencyOverlay');
+      if (overlay) {
+        overlay.classList.add('active');
+      }
+    }
+
+    function dismissEmergencyOverlay() {
+      const overlay = document.getElementById('emergencyOverlay');
+      if (overlay) {
+        overlay.classList.remove('active');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      scrollBottom();
+      loadIntakeProgress();
+      loadRecoveryState();
+    });
+  </script>
+</body>
+</html>

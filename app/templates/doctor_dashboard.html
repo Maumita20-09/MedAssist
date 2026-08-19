@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Doctor Dashboard — MedAssist</title>
+  <meta name="description" content="Manage all registered patients, triage classifications, and active medical records."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --accent-glow: rgba(88, 166, 255, 0.15);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --emergency: #f85149;
+      --urgent: #d29922;
+      --routine: #3fb950;
+      --input-bg: #0d1117;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 2rem 0;
+      background-image: radial-gradient(ellipse 60% 30% at 50% 0%, rgba(88,166,255,0.06) 0%, transparent 60%);
+    }
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .back {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-bottom: 1.5rem;
+      transition: color 0.2s;
+    }
+    .back:hover { color: var(--accent); }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent) 0%, #a371f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0d1117;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* Analytics Layout Grid */
+    .analytics-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    @media (min-width: 900px) {
+      .analytics-layout {
+        grid-template-columns: 2.2fr 1fr;
+      }
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .stat-num { font-size: 1.8rem; font-weight: 700; color: var(--text); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Filters Card */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+    .search-input input {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.6rem 1rem 0.6rem 2.2rem;
+      font-size: 0.9rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input input:focus { border-color: var(--accent); }
+    .search-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .filter-select {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-select:focus { border-color: var(--accent); }
+
+    /* Patient Table Card */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      background: var(--surface2);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(88,166,255,0.02); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge.emergency { background: rgba(248,81,73,0.15); color: var(--emergency); border: 1px solid rgba(248,81,73,0.3); }
+    .badge.urgent { background: rgba(210,153,34,0.15); color: var(--urgent); border: 1px solid rgba(210,153,34,0.3); }
+    .badge.routine { background: rgba(63,185,80,0.15); color: var(--routine); border: 1px solid rgba(63,185,80,0.3); }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .status-dot.diagnosed { background: var(--routine); }
+    .status-dot.pending { background: var(--urgent); }
+
+    .btn-action {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-radius: 6px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-action:hover {
+      background: var(--border);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Unified Navigation Header */
+    .main-nav {
+      width: 100%;
+      background: rgba(22, 27, 34, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      margin-bottom: 1.5rem;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .nav-brand-tag {
+      background: rgba(88,166,255,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.3);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-family: monospace;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--accent);
+    }
+    .nav-portal-btn {
+      background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+      color: #fff !important;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      box-shadow: 0 2px 8px rgba(31,111,235,0.3);
+    }
+    .nav-portal-btn:hover {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified Header Navbar -->
+  <header class="main-nav">
+    <a href="/" class="nav-brand">
+      <span>🏥</span> MedAssist <span class="nav-brand-tag">DOCTOR</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="nav-link">🏠 Home</a>
+      <a href="/register" class="nav-link">📋 Register Patient</a>
+      <a href="/doctor" class="nav-link active">👨‍⚕️ Doctor Dashboard</a>
+      <a href="/docs" target="_blank" class="nav-link">📚 API Docs</a>
+      <a href="http://localhost:8080" target="_blank" class="nav-link nav-portal-btn" id="navPatientPortal">💬 Patient Portal →</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>👨‍⚕️ Clinical Dashboard</h1>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem;">
+          Track triage status, diagnostic status, and prescriptions for all visits.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a href="/register" class="btn-primary">📋 Register Patient</a>
+      </div>
+    </header>
+
+    <!-- Dashboard Stats & Analytics -->
+    <div class="analytics-layout">
+      <!-- Left: Metric Cards Grid -->
+      <div class="stats-grid" style="margin-bottom: 0;">
+        <div class="stat-card">
+          <span class="stat-num" id="statTotal">{{ all_records | length }}</span>
+          <span class="stat-label">Total Active Cases</span>
+        </div>
+        <div class="stat-card" style="border-left: 3px solid var(--emergency);">
+          <span class="stat-num" id="statEmergency">0</span>
+          <span class="stat-label">Emergency Cases</span>
+        </div>
+        <div class="stat-card" style="border-left: 3px solid var(--urgent);">
+          <span class="stat-num" id="statUrgent">0</span>
+          <span class="stat-label">Urgent Cases</span>
+        </div>
+        <div class="stat-card" style="border-left: 3px solid var(--routine);">
+          <span class="stat-num" id="statRoutine">0</span>
+          <span class="stat-label">Routine Cases</span>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Triage Distribution segment bar -->
+      <div class="stat-card" style="display: flex; flex-direction: column; justify-content: center; min-height: 120px;">
+        <span class="stat-label" style="font-weight: 700; margin-bottom: 0.25rem;">Triage Gravity Ratios</span>
+        <div style="display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface2); margin: 0.5rem 0;" id="triageDistBar">
+          <div style="background: var(--emergency); width: 0%; transition: width 0.4s ease;" id="barEmergency" title="Emergency"></div>
+          <div style="background: var(--urgent); width: 0%; transition: width 0.4s ease;" id="barUrgent" title="Urgent"></div>
+          <div style="background: var(--routine); width: 0%; transition: width 0.4s ease;" id="barRoutine" title="Routine"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 0.25rem; flex-wrap: wrap; gap: 0.5rem;">
+          <span style="display: inline-flex; align-items: center; gap: 0.25rem;"><span style="width:6px; height:6px; border-radius:50%; background:var(--emergency);"></span> Emerg: <strong id="lblEmergency" style="color:var(--text);">0%</strong></span>
+          <span style="display: inline-flex; align-items: center; gap: 0.25rem;"><span style="width:6px; height:6px; border-radius:50%; background:var(--urgent);"></span> Urgent: <strong id="lblUrgent" style="color:var(--text);">0%</strong></span>
+          <span style="display: inline-flex; align-items: center; gap: 0.25rem;"><span style="width:6px; height:6px; border-radius:50%; background:var(--routine);"></span> Routine: <strong id="lblRoutine" style="color:var(--text);">0%</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="filter-card">
+      <div class="search-input">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search patients by name or ID..." oninput="applyFilters()"/>
+      </div>
+      <select class="filter-select" id="filterTriage" onchange="applyFilters()">
+        <option value="">All Triage Tiers</option>
+        <option value="emergency">Emergency</option>
+        <option value="urgent">Urgent</option>
+        <option value="routine">Routine</option>
+      </select>
+      <select class="filter-select" id="filterStatus" onchange="applyFilters()">
+        <option value="">All Statuses</option>
+        <option value="pending">Pending Diagnosis</option>
+        <option value="diagnosed">Diagnosed</option>
+      </select>
+    </div>
+
+    <!-- Patient list -->
+    <div class="table-card">
+      <table id="patientTable">
+        <thead>
+          <tr>
+            <th>Patient ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Adm. Date</th>
+            <th>Visit ID</th>
+            <th>Triage Tier</th>
+            <th>Surg &amp; Vitals</th>
+            <th>Diagnosis Status</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          {% if all_records %}
+            {% for rec in all_records %}
+              <tr class="patient-row" 
+                  data-name="{{ rec.name | lower }}" 
+                  data-pid="{{ rec.patient_id }}" 
+                  data-triage="{{ rec.triage_tier }}"
+                  data-status="{% if rec.diagnosis %}diagnosed{% else %}pending{% endif %}">
+                <td><strong>#{{ rec.patient_id }}</strong></td>
+                <td>{{ rec.name }}</td>
+                <td>{{ rec.age }} yrs</td>
+                <td>{{ rec.admission_date }}</td>
+                <td>Visit {{ rec.visit_id }}</td>
+                <td>
+                  <span class="badge {{ rec.triage_tier }}">{{ rec.triage_tier }}</span>
+                </td>
+                <td>
+                  {% if rec.is_post_surgical %}
+                    <span style="font-size:0.82rem; display:block; margin-bottom:0.25rem;">🔬 Post-Surg ({{ rec.surgery_type | capitalize }})</span>
+                  {% endif %}
+                  {% if rec.vitals %}
+                    <span style="font-size:0.75rem; color:var(--muted); display:block;">
+                      BP: {{ rec.vitals.blood_pressure }} &middot; HR: {{ rec.vitals.heart_rate }}
+                    </span>
+                  {% else %}
+                    <span style="font-size:0.75rem; color:var(--muted); display:block;">BP: 120/80 &middot; HR: 72</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="status-badge">
+                    <span class="status-dot {% if rec.diagnosis %}diagnosed{% else %}pending{% endif %}"></span>
+                    <span>
+                      {% if rec.diagnosis %}
+                        {{ rec.diagnosis }}
+                      {% else %}
+                        Pending Clinical Assessment
+                      {% endif %}
+                    </span>
+                  </div>
+                </td>
+                <td style="text-align: right;">
+                  <a href="/doctor/{{ rec.patient_id }}/{{ rec.visit_id }}" class="btn-action">
+                    ✏️ Update Record
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="9">
+                <div class="no-records">
+                  <div class="no-records-icon">🗂️</div>
+                  <p>No patient visits registered yet.</p>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Compute stat metrics initially
+    function updateMetrics() {
+      const rows = document.querySelectorAll('.patient-row');
+      let emCount = 0;
+      let urgCount = 0;
+      let routCount = 0;
+      let totalCount = 0;
+
+      rows.forEach(row => {
+        if (row.style.display !== 'none') {
+          totalCount++;
+          const triage = row.getAttribute('data-triage');
+          if (triage === 'emergency') emCount++;
+          else if (triage === 'urgent') urgCount++;
+          else if (triage === 'routine') routCount++;
+        }
+      });
+
+      document.getElementById('statTotal').textContent = totalCount;
+      document.getElementById('statEmergency').textContent = emCount;
+      document.getElementById('statUrgent').textContent = urgCount;
+      document.getElementById('statRoutine').textContent = routCount;
+
+      // Update Triage distribution bar percentages and widths
+      if (totalCount > 0) {
+        const emPercent = Math.round((emCount / totalCount) * 100);
+        const urgPercent = Math.round((urgCount / totalCount) * 100);
+        const routPercent = 100 - emPercent - urgPercent; // ensure sum is exactly 100
+
+        document.getElementById('barEmergency').style.width = emPercent + '%';
+        document.getElementById('barUrgent').style.width = urgPercent + '%';
+        document.getElementById('barRoutine').style.width = Math.max(0, routPercent) + '%';
+
+        document.getElementById('lblEmergency').textContent = emPercent + '%';
+        document.getElementById('lblUrgent').textContent = urgPercent + '%';
+        document.getElementById('lblRoutine').textContent = Math.max(0, routPercent) + '%';
+      } else {
+        document.getElementById('barEmergency').style.width = '0%';
+        document.getElementById('barUrgent').style.width = '0%';
+        document.getElementById('barRoutine').style.width = '0%';
+
+        document.getElementById('lblEmergency').textContent = '0%';
+        document.getElementById('lblUrgent').textContent = '0%';
+        document.getElementById('lblRoutine').textContent = '0%';
+      }
+    }
+
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filterTriage = document.getElementById('filterTriage').value;
+      const filterStatus = document.getElementById('filterStatus').value;
+      const rows = document.querySelectorAll('.patient-row');
+
+      rows.forEach(row => {
+        const name = row.getAttribute('data-name');
+        const pid = row.getAttribute('data-pid');
+        const triage = row.getAttribute('data-triage');
+        const status = row.getAttribute('data-status');
+
+        const queryMatch = !query || row.textContent.toLowerCase().includes(query);
+        const triageMatch = !filterTriage || triage === filterTriage;
+        const statusMatch = !filterStatus || status === filterStatus;
+
+        if (queryMatch && triageMatch && statusMatch) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      updateMetrics();
+    }
+
+    // Call updateMetrics on initial page load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateMetrics();
+      const navBtn = document.getElementById('navPatientPortal');
+      if (navBtn) {
+        navBtn.href = (window.location.port === '8000') ? `http://${window.location.hostname}:8080/` : '/';
+      }
+    });
+  </script>
+</body>
+</html>

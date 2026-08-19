@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patient Portal — MedAssist</title>
+  <meta name="description" content="Access your clinical dashboard or ask our AI Symptom Checker general health questions without login."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0f1e;
+      --bg2: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2333;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-glow: rgba(88, 166, 255, 0.18);
+      --accent2: #3fb950;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --error: #f85149;
+      --error-bg: rgba(248, 81, 73, 0.1);
+      --user-bubble: #1f6feb;
+      --bot-bubble: #0d1117;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0 0 2.5rem 0;
+      background-image: radial-gradient(ellipse 60% 50% at 50% -10%, rgba(88,166,255,0.08) 0%, transparent 70%);
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    /* Logo / branding */
+    .brand {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .brand-icon {
+      width: 58px;
+      height: 58px;
+      background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 8px 32px rgba(88,166,255,0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #e6edf3 0%, #8b949e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Tab switcher headers */
+    .tabs-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.55rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Tab Contents switcher */
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    input[type="text"], input[type="password"] {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 0.7rem 0.85rem 0.7rem 2.6rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    .error-box {
+      background: var(--error-bg);
+      border: 1px solid rgba(248,81,73,0.3);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--error);
+      font-size: 0.875rem;
+      margin-bottom: 1.1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      line-height: 1.5;
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.8rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(31,111,235,0.3);
+      margin-top: 0.5rem;
+      letter-spacing: 0.01em;
+    }
+
+    .btn:hover { opacity: 0.92; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(31,111,235,0.4); }
+    .btn:active { transform: translateY(0); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+    .info-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .info-box strong { color: var(--text); }
+
+    .disclaimer {
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .disclaimer a { color: var(--accent); text-decoration: none; }
+    .disclaimer a:hover { text-decoration: underline; }
+
+    /* ── Public Chat Area Styles ── */
+    .public-chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 380px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg2);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .public-chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .chat-bubble {
+      max-width: 80%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+      animation: fadeUp 0.2s ease;
+    }
+    .chat-bubble.bot {
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 3px;
+    }
+    .chat-bubble.user {
+      background: var(--user-bubble);
+      color: #ffffff;
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+    }
+
+    .chat-bubble.emerg {
+      background: var(--error-bg);
+      border: 2px solid var(--error);
+      color: var(--error);
+      max-width: 100%;
+      align-self: center;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* Public Input Area */
+    .public-chat-input-bar {
+      display: flex;
+      padding: 0.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .public-chat-input-bar input {
+      flex: 1;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .public-chat-input-bar input:focus { border-color: var(--accent); }
+
+    .public-send-btn {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s;
+    }
+    .public-send-btn:hover { opacity: 0.9; }
+
+    /* Typing indicators in Public Chat */
+    .pub-typing {
+      align-self: flex-start;
+      align-items: center;
+      gap: 4px;
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.8rem;
+      border-radius: 14px;
+      border-bottom-left-radius: 3px;
+      display: none;
+    }
+    .pub-typing span {
+      width: 5px; height: 5px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.3s infinite;
+    }
+    .pub-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .pub-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 8px 32px rgba(88,166,255,0.25); }
+      50%       { box-shadow: 0 8px 40px rgba(88,166,255,0.45); }
+    }
+    .brand-icon { animation: pulse 3s ease-in-out infinite; }
+
+    /* Premium Emergency Alert Overlay */
+    .emergency-broadcast-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at center, #2e0808 0%, #0a0202 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      color: #ff5252;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    .emergency-broadcast-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .em-pulse-ring {
+      width: 120px;
+      height: 120px;
+      background: rgba(248, 81, 73, 0.15);
+      border: 4px solid #f85149;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      margin-bottom: 2rem;
+      animation: emPulse 2s infinite ease-in-out;
+      box-shadow: 0 0 45px rgba(248, 81, 73, 0.5);
+    }
+    @keyframes emPulse {
+      0% { transform: scale(1); box-shadow: 0 0 45px rgba(248, 81, 73, 0.5); }
+      50% { transform: scale(1.08); box-shadow: 0 0 85px rgba(248, 81, 73, 0.85); }
+      100% { transform: scale(1); box-shadow: 0 0 45px rgba(248, 81, 73, 0.5); }
+    }
+    .em-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      color: #ff5252;
+      text-shadow: 0 0 25px rgba(248, 81, 73, 0.5);
+    }
+    .em-subtitle {
+      font-size: 1.1rem;
+      color: #e6edf3;
+      max-width: 600px;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+      padding: 0 1.5rem;
+    }
+    .em-status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 650px;
+      width: 90%;
+      margin-top: 1.5rem;
+    }
+    .em-status-card {
+      background: rgba(248, 81, 73, 0.04);
+      border: 1px solid rgba(248, 81, 73, 0.25);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .em-status-icon { font-size: 1.6rem; }
+    .em-status-label { font-size: 0.72rem; text-transform: uppercase; color: #8b949e; letter-spacing: 0.05em; }
+    .em-status-value { font-size: 0.95rem; font-weight: 700; color: #ff5252; }
+    .em-status-value.dispatching {
+      animation: blinkText 1.5s infinite;
+    }
+    @keyframes blinkText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .em-back-btn {
+      background: rgba(230, 237, 243, 0.07);
+      border: 1px solid rgba(230, 237, 243, 0.2);
+      border-radius: 8px;
+      color: #e6edf3;
+      padding: 0.6rem 1.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 2.5rem;
+      transition: all 0.2s;
+    }
+    .em-back-btn:hover {
+      background: rgba(230, 237, 243, 0.15);
+      border-color: rgba(230, 237, 243, 0.35);
+    }
+
+    /* Unified Navigation Header */
+    .main-nav {
+      width: 100%;
+      background: rgba(22, 27, 34, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      margin-bottom: 2rem;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .nav-brand-tag {
+      background: rgba(88,166,255,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.3);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-family: monospace;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified Header Navbar -->
+  <header class="main-nav">
+    <a href="http://localhost:8000" class="nav-brand">
+      <span>🏥</span> MedAssist <span class="nav-brand-tag">PATIENT PORTAL</span>
+    </a>
+    <nav class="nav-links">
+      <a href="http://localhost:8000" class="nav-link">🏠 Admin Home</a>
+      <a href="http://localhost:8000/register" class="nav-link">📋 Register Patient</a>
+      <a href="http://localhost:8000/doctor" class="nav-link">👨‍⚕️ Doctor Dashboard</a>
+      <a href="/" class="nav-link active">💬 Patient Portal (:8080)</a>
+    </nav>
+  </header>
+  <!-- Premium Emergency Takeover Overlay -->
+  <div class="emergency-broadcast-overlay" id="emergencyOverlay">
+    <div class="em-pulse-ring">🚨</div>
+    <div class="em-title">911 Called - Emergency Services En Route</div>
+    <div class="em-subtitle">
+      A critical medical crisis notification has been broadcast to emergency responders.
+      An ambulance and paramedic unit have been dispatched to your registered home address.
+    </div>
+    <div class="em-status-grid">
+      <div class="em-status-card">
+        <span class="em-status-icon">🚑</span>
+        <span class="em-status-label">Dispatch Status</span>
+        <span class="em-status-value dispatching">EN ROUTE</span>
+      </div>
+      <div class="em-status-card">
+        <span class="em-status-icon">📍</span>
+        <span class="em-status-label">Coordinates</span>
+        <span class="em-status-value">41.40338, 2.17403</span>
+      </div>
+      <div class="em-status-card">
+        <span class="em-status-icon">⏱️</span>
+        <span class="em-status-label">Est. Response Time</span>
+        <span class="em-status-value">4 - 6 MINS</span>
+      </div>
+    </div>
+    <button class="em-back-btn" onclick="dismissEmergencyOverlay()">Bypass / Return to Portal</button>
+  </div>
+
+  <div class="wrapper">
+    <div class="brand">
+      <div class="brand-icon">🏥</div>
+      <h1>MedAssist</h1>
+      <p>AI Patient Health Portal</p>
+    </div>
+
+    <div class="card">
+      <!-- Tabs switcher -->
+      <div class="tabs-header">
+        <button class="tab-btn active" onclick="switchTab('login')">🔐 Patient Login</button>
+        <button class="tab-btn" onclick="switchTab('public-chat')">💬 Symptom Checker</button>
+      </div>
+
+      <!-- TAB 1: Login Form -->
+      <div class="tab-content active" id="loginTab">
+        {% if error %}
+        <div class="error-box">
+          <span>⚠️</span>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login" id="loginForm">
+          <div class="field">
+            <label for="username">Username</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="e.g. jane_doe_342"
+                required
+                autofocus
+              />
+            </div>
+            <span class="hint">Generated during clinical registration.</span>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔑</span>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter password"
+                required
+              />
+            </div>
+            <span class="hint">Your temporary clinic-assigned password.</span>
+          </div>
+
+          <button type="submit" class="btn" id="loginBtn">Enter My Health Chat →</button>
+        </form>
+
+        <!-- ⚡ 1-Click Quick Demo Accounts Widget -->
+        <div class="demo-accounts-box" id="demoAccountsBox" style="display:none; margin-top: 1.1rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem;">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
+            <span>⚡ 1-Click Quick Demo Login</span>
+            <span style="font-size: 0.7rem; color: var(--muted); font-weight: normal;">Click account to autofill</span>
+          </div>
+          <div id="demoChips" style="display: flex; flex-direction: column; gap: 0.4rem;"></div>
+        </div>
+
+        <hr class="divider"/>
+
+        <div class="info-box">
+          <strong>ℹ️ Logged In Features</strong><br/>
+          Registered patients can review their clinical discharge summary,
+          view their personalized medication agenda timeline, and ask the AI
+          questions scoped strictly to their visit diagnosis.
+        </div>
+      </div>
+
+      <!-- TAB 2: Public Symptom Checker (No Login Required) -->
+      <div class="tab-content" id="publicTab">
+        <div class="public-chat-container">
+          <div class="public-chat-feed" id="pubFeed">
+            <div class="chat-bubble bot">
+              Hello! 👋 I'm the general Symptom Checker. Ask me any health questions
+              or describe your symptoms for educational guidelines.
+              <strong>No login is required.</strong>
+            </div>
+          </div>
+          <div class="pub-typing" id="pubTyping">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="public-chat-input-bar">
+            <input type="text" id="pubInput" placeholder="Describe symptoms (e.g. sore throat, rash)..." onkeydown="handlePubKey(event)" />
+            <button class="public-send-btn" id="pubSend" onclick="sendPublicMessage()">➤</button>
+          </div>
+        </div>
+
+        <div class="info-box" style="border-left: 3px solid var(--accent);">
+          <strong>ℹ️ General Triage Assistant</strong><br/>
+          This checker uses universal safety rules. If severe symptoms are input,
+          it will warn you to seek immediate emergency care. Conversations in this
+          tab are educational and not stored.
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      Forgot your credentials? Contact the <a href="#">reception desk</a>.<br/>
+      This portal is a prototype. Not for emergency use.
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      if (tabId === 'login') {
+        document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+        document.getElementById('loginTab').classList.add('active');
+      } else {
+        document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+        document.getElementById('publicTab').classList.add('active');
+        document.getElementById('pubInput').focus();
+      }
+    }
+
+    // Submit animation for login
+    document.getElementById('loginForm').addEventListener('submit', function() {
+      const btn = document.getElementById('loginBtn');
+      btn.textContent = 'Verifying…';
+      btn.disabled = true;
+    });
+
+    // Public Chat interaction
+    function handlePubKey(e) {
+      if (e.key === 'Enter') sendPublicMessage();
+    }
+
+    async function sendPublicMessage() {
+      const pubInput = document.getElementById('pubInput');
+      const pubFeed = document.getElementById('pubFeed');
+      const pubTyping = document.getElementById('pubTyping');
+      const pubSend = document.getElementById('pubSend');
+
+      const text = pubInput.value.trim();
+      if (!text) return;
+
+      // Append user bubble
+      appendPubBubble('user', text);
+      pubInput.value = '';
+      pubSend.disabled = true;
+
+      // Show typing
+      pubTyping.style.display = 'flex';
+      pubFeed.scrollTop = pubFeed.scrollHeight;
+
+      try {
+        const res = await fetch('/public-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        pubTyping.style.display = 'none';
+
+        if (data.type === 'emergency') {
+          appendPubBubble('emerg', '🚨 EMERGENCY DETECTED<br/>Please call 911 immediately or go to your nearest emergency room. Do not wait.');
+        } else if (data.type === 'reply' && data.content) {
+          appendPubBubble('bot', data.content);
+        } else {
+          appendPubBubble('bot', '⚠️ Error receiving response. Please try again.');
+        }
+      } catch (e) {
+        pubTyping.style.display = 'none';
+        appendPubBubble('bot', '⚠️ Connection error. Make sure local services are active.');
+      } finally {
+        pubSend.disabled = false;
+        pubInput.focus();
+        pubFeed.scrollTop = pubFeed.scrollHeight;
+      }
+    }
+
+    function escape(str) {
+      return str
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\n/g,'<br/>');
+    }
+
+    function appendPubBubble(role, text) {
+      const pubFeed = document.getElementById('pubFeed');
+      const div = document.createElement('div');
+      div.className = `chat-bubble ${role}`;
+      div.innerHTML = role === 'emerg' ? text : escape(text);
+      pubFeed.appendChild(div);
+      pubFeed.scrollTop = pubFeed.scrollHeight;
+    }
+
+    // Spacebar Emergency Override Detector (4 times consecutively)
+    let spacePressCount = 0;
+    let lastSpacePressTime = 0;
+
+    window.addEventListener('keydown', function(e) {
+      // Do not trigger emergency broadcast shortcut when user is actively typing in a text field
+      const target = e.target;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+      if (e.key === ' ' || e.code === 'Space') {
+        const now = Date.now();
+        if (now - lastSpacePressTime < 1500) {
+          spacePressCount++;
+        } else {
+          spacePressCount = 1;
+        }
+        lastSpacePressTime = now;
+        
+        if (spacePressCount === 4) {
+          triggerEmergencyBroadcast();
+          spacePressCount = 0;
+        }
+      } else {
+        // Reset count if any other key is pressed
+        spacePressCount = 0;
+      }
+    });
+
+    function triggerEmergencyBroadcast() {
+      // Clear inputs if focused
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const pubInput = document.getElementById('pubInput');
+      if (usernameInput) usernameInput.value = '';
+      if (passwordInput) passwordInput.value = '';
+      if (pubInput) pubInput.value = '';
+      
+      document.activeElement.blur();
+      
+      const overlay = document.getElementById('emergencyOverlay');
+      if (overlay) {
+        overlay.classList.add('active');
+      }
+    }
+
+    function dismissEmergencyOverlay() {
+      const overlay = document.getElementById('emergencyOverlay');
+      if (overlay) {
+        overlay.classList.remove('active');
+      }
+    }
+
+    // Load recent registered patient accounts for 1-click quick demo login
+    async function loadDemoPatients() {
+      try {
+        const res = await fetch('/api/demo-patients');
+        const data = await res.json();
+        if (data.patients && data.patients.length > 0) {
+          const container = document.getElementById('demoChips');
+          const box = document.getElementById('demoAccountsBox');
+          container.innerHTML = '';
+          data.patients.forEach(p => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.style.cssText = 'background:var(--bg2); border:1px solid var(--border); color:var(--text); padding:0.45rem 0.75rem; border-radius:6px; font-size:0.8rem; text-align:left; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:border-color 0.2s;';
+            btn.onmouseover = () => btn.style.borderColor = 'var(--accent)';
+            btn.onmouseout = () => btn.style.borderColor = 'var(--border)';
+            btn.onclick = () => {
+              document.getElementById('username').value = p.username;
+              document.getElementById('password').value = p.password;
+            };
+            btn.innerHTML = `<span>👤 <strong>${p.name}</strong> <span style="color:var(--muted)">(${p.username})</span></span> <span style="font-size:0.7rem; background:rgba(88,166,255,0.12); padding:0.15rem 0.45rem; border-radius:4px; color:var(--accent); font-weight:700;">${p.triage_tier.toUpperCase()}</span>`;
+            container.appendChild(btn);
+          });
+          box.style.display = 'block';
+        }
+      } catch (e) {
+        console.log('Demo patients fetch skipped:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDemoPatients);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1328 @@
+{
+  "patients": [
+    {
+      "name": "John Cena",
+      "username": "john_cena_597",
+      "password": "MA-9839",
+      "age": 28,
+      "admission_date": "2026-07-20",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": false,
+            "fever": false,
+            "shortness_of_breath": true,
+            "nausea": false,
+            "dizziness": true,
+            "pain_scale": 7,
+            "duration_days": 5
+          },
+          "triage_tier": "urgent",
+          "is_post_surgical": false,
+          "surgery_type": null,
+          "vitals": {
+            "blood_pressure": "118/76",
+            "heart_rate": 96,
+            "temperature": 101.2,
+            "o2_saturation": 98
+          },
+          "diagnosis": "Community-acquired pneumonia with mild dehydration",
+          "doctor_notes": "Patient presented with a 5-day history of productive cough, fever, shortness of breath, dizziness, and fatigue. Chest examination revealed bilateral basal crackles. Oxygen saturation stable on room air. Started on oral antibiotics and supportive therapy. Encourage adequate hydration, rest, and monitor for worsening symptoms. Follow-up in 3\u20135 days or earlier if symptoms worsen.",
+          "medications": [
+            {
+              "name": "Amoxicillin-Clavulanate",
+              "dose": "625 mg",
+              "frequency": "Three times daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Paracetamol",
+              "dose": "500 mg",
+              "frequency": "Every 6 hours as needed",
+              "timing": "after_food"
+            },
+            {
+              "name": "Cetirizine",
+              "dose": "10 mg",
+              "frequency": "Once daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Oral Rehydration Solution (ORS)",
+              "dose": "200 mL",
+              "frequency": "After each loose stool / as needed",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-20T19:30:03.824496",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'John Cena'. ML Triage Tier: URGENT."
+            },
+            {
+              "timestamp": "2026-07-20T19:30:38.510296",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-20T19:48:59.662548",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Community-acquired pneumonia with mild dehydration' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-20T19:49:52.181451",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-20T20:02:41.319578",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-20T20:05:03.295222",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-20T20:05:45.273405",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-20T20:25:51.139609",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "What are my medications?"
+            },
+            {
+              "role": "assistant",
+              "content": "You are prescribed the following medications:\n\n1. Amoxicillin-Clavulanate: 625 mg, three times daily, after food.\n2. Paracetamol: 500 mg, every 6 hours as needed, after food.\n3. Cetirizine: 10 mg, once daily, after food.\n4. Oral Rehydration Solution (ORS): 200 mL, after each loose stool / as needed, after food.\n\nPlease take these medications exactly as directed, and inform your doctor if you experience any side effects or have questions about your treatment."
+            },
+            {
+              "role": "user",
+              "content": "what is actually my disease can you explain it?"
+            },
+            {
+              "role": "assistant",
+              "content": "You have community-acquired pneumonia with mild dehydration. This means that you've developed a type of pneumonia, which is an infection in the lungs, that was acquired outside of a hospital setting.\n\nPneumonia is an inflammation of the air sacs in your lungs, usually caused by a bacterial or viral infection. In your case, the exact cause isn't specified, but it's likely related to a bacterial infection that has been causing you symptoms such as a productive cough, fever, shortness of breath, dizziness, and fatigue.\n\nThe fact that you're also experiencing mild dehydration means that your body is losing more fluids than it's taking in, which can exacerbate the symptoms of pneumonia. Your doctor has prescribed oral antibiotics to help clear up the infection, and supportive therapy such as hydration with Oral Rehydration Solution (ORS) to help manage your dehydration.\n\nRest and monitoring for worsening symptoms are also important parts of your treatment plan. You'll need to follow up with your doctor in 3-5 days or sooner if your symptoms worsen."
+            },
+            {
+              "role": "user",
+              "content": "What should I avoid?"
+            },
+            {
+              "role": "assistant",
+              "content": "To help you recover from community-acquired pneumonia, here are some things to avoid:\n\n* Avoid strenuous activities and get plenty of rest.\n* Check with your doctor before engaging in any physical activity.\n\nThat's the general advice. If you have any specific concerns or questions, always check with your doctor."
+            },
+            {
+              "role": "user",
+              "content": "when is my next routine checkup?"
+            },
+            {
+              "role": "assistant",
+              "content": "You're scheduled for a follow-up appointment in 3-5 days, or earlier if your symptoms worsen. Please check with your doctor for the exact date and time of your next appointment."
+            }
+          ]
+        }
+      ],
+      "id": 1
+    },
+    {
+      "name": "Integration Test Patient",
+      "username": "integration_test_patient_915",
+      "password": "MA-4342",
+      "age": 68,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": true,
+            "nausea": false,
+            "dizziness": true,
+            "pain_scale": 8,
+            "duration_days": 1
+          },
+          "triage_tier": "emergency",
+          "is_post_surgical": true,
+          "surgery_type": "cardiac",
+          "vitals": {
+            "blood_pressure": "140/90",
+            "heart_rate": 88,
+            "temperature": 98.6,
+            "o2_saturation": 96
+          },
+          "diagnosis": "Mild Pericarditis & Hypertensive Crisis",
+          "doctor_notes": "Patient admitted with cardiac chest discomfort. Prescribed NSAIDs and blood pressure monitoring.",
+          "medications": [
+            {
+              "name": "Aspirin",
+              "dose": "81 mg",
+              "frequency": "Once daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Ibuprofen",
+              "dose": "400 mg",
+              "frequency": "Twice daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-22T22:26:08.009554",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'Integration Test Patient'. ML Triage Tier: EMERGENCY."
+            },
+            {
+              "timestamp": "2026-07-22T22:26:10.067750",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Mild Pericarditis & Hypertensive Crisis' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-22T22:26:12.095349",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-22T22:26:14.162578",
+              "event_type": "EMERGENCY_TRIGGERED",
+              "description": "Emergency triggered by patient text: 'I am feeling dizziness and severe pain'."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "I am feeling dizziness and severe pain"
+            },
+            {
+              "role": "emergency",
+              "content": "emergency_call_911"
+            }
+          ]
+        }
+      ],
+      "id": 2
+    },
+    {
+      "name": "Integration Test Patient",
+      "username": "integration_test_patient_251",
+      "password": "MA-6897",
+      "age": 68,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": true,
+            "nausea": false,
+            "dizziness": true,
+            "pain_scale": 8,
+            "duration_days": 1
+          },
+          "triage_tier": "emergency",
+          "is_post_surgical": true,
+          "surgery_type": "cardiac",
+          "vitals": {
+            "blood_pressure": "140/90",
+            "heart_rate": 88,
+            "temperature": 98.6,
+            "o2_saturation": 96
+          },
+          "diagnosis": "Mild Pericarditis & Hypertensive Crisis",
+          "doctor_notes": "Patient admitted with cardiac chest discomfort. Prescribed NSAIDs and blood pressure monitoring.",
+          "medications": [
+            {
+              "name": "Aspirin",
+              "dose": "81 mg",
+              "frequency": "Once daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Ibuprofen",
+              "dose": "400 mg",
+              "frequency": "Twice daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-22T22:31:33.030292",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'Integration Test Patient'. ML Triage Tier: EMERGENCY."
+            },
+            {
+              "timestamp": "2026-07-22T22:31:35.077838",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Mild Pericarditis & Hypertensive Crisis' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-22T22:31:37.106877",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-22T22:31:39.136483",
+              "event_type": "EMERGENCY_TRIGGERED",
+              "description": "Emergency triggered by patient text: 'I am feeling dizziness and severe pain'."
+            },
+            {
+              "timestamp": "2026-07-22T22:34:22.498667",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-22T22:36:38.165634",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "I am feeling dizziness and severe pain"
+            },
+            {
+              "role": "emergency",
+              "content": "emergency_call_911"
+            },
+            {
+              "role": "user",
+              "content": "Hello Mike. Test 123."
+            },
+            {
+              "role": "assistant",
+              "content": "I'm not qualified to provide medical advice or diagnose your symptoms. However, I can offer some general suggestions that may help.\n\nConsidering you're experiencing dizziness and severe pain, it's a good idea to check with your doctor for proper guidance. They can assess your situation and provide personalized advice.\n\nIn the meantime, if you're feeling lightheaded or dizzy, you might want to try resting for a bit and staying hydrated. As for the pain, over-the-counter pain relievers like NSAIDs (which are part of your prescribed medications) may help alleviate it. However, please make sure to follow the dosing instructions provided by your doctor.\n\nIt's essential to note that your specific situation may require more urgent attention than general advice can provide. I recommend speaking with your doctor or the hospital staff directly for a proper evaluation and guidance tailored to your needs."
+            },
+            {
+              "role": "user",
+              "content": "i have headache"
+            },
+            {
+              "role": "assistant",
+              "content": "I don't have information about medications for headaches, beyond what's already listed in your prescription.\n\nHowever, if you're experiencing a headache along with dizziness and severe pain, it might be helpful to check with your doctor for advice on managing these symptoms. They can provide guidance tailored to your specific situation."
+            },
+            {
+              "role": "user",
+              "content": "What are my medications?"
+            },
+            {
+              "role": "assistant",
+              "content": "According to your medical record, your prescribed medications are:\n\n1. Aspirin: 81 mg, taken once daily, after food\n2. Ibuprofen: 400 mg, taken twice daily, after food\n\nPlease note that these instructions are exactly as listed in your medical record. If you have any questions or concerns about your medications, it's best to discuss them with your doctor or hospital staff directly."
+            }
+          ]
+        }
+      ],
+      "id": 3
+    },
+    {
+      "name": "John Mena",
+      "username": "john_mena_139",
+      "password": "MA-5090",
+      "age": 23,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": false,
+            "fever": true,
+            "shortness_of_breath": false,
+            "nausea": true,
+            "dizziness": false,
+            "pain_scale": 3,
+            "duration_days": 4
+          },
+          "triage_tier": "urgent",
+          "is_post_surgical": false,
+          "surgery_type": null,
+          "vitals": {
+            "blood_pressure": "120/90",
+            "heart_rate": 90,
+            "temperature": 92.6,
+            "o2_saturation": 98
+          },
+          "diagnosis": "Fever",
+          "doctor_notes": "Fever",
+          "medications": [
+            {
+              "name": "Dolo",
+              "dose": "650mg",
+              "frequency": "Thrice Daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-22T22:38:21.257258",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'John Mena'. ML Triage Tier: URGENT."
+            },
+            {
+              "timestamp": "2026-07-22T22:38:55.971015",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:55:32.855765",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:55:35.603710",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:55:36.221174",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Fever' and medications updated."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "What are my medications?"
+            },
+            {
+              "role": "assistant",
+              "content": "You do not currently have any prescribed medications listed in your record."
+            }
+          ]
+        }
+      ],
+      "id": 4
+    },
+    {
+      "name": "John Mena",
+      "username": "john_mena_719",
+      "password": "MA-1627",
+      "age": 23,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": false,
+            "fever": true,
+            "shortness_of_breath": false,
+            "nausea": false,
+            "dizziness": false,
+            "pain_scale": 0,
+            "duration_days": 4
+          },
+          "triage_tier": "routine",
+          "is_post_surgical": false,
+          "surgery_type": null,
+          "vitals": {
+            "blood_pressure": "120/90",
+            "heart_rate": 90,
+            "temperature": 99.6,
+            "o2_saturation": 98
+          },
+          "diagnosis": "Normal Fever",
+          "doctor_notes": "Patient Present ER with Normal Fever",
+          "medications": [
+            {
+              "name": "Dolo",
+              "dose": "650mg",
+              "frequency": "Thrice Daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-22T22:38:40.964923",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'John Mena'. ML Triage Tier: ROUTINE."
+            },
+            {
+              "timestamp": "2026-07-22T22:40:37.078153",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-22T22:40:42.960368",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-22T22:41:03.856340",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "What are my medications?"
+            },
+            {
+              "role": "assistant",
+              "content": "Your prescribed medication is Dolo, taken as follows:\n\n* 650mg, thrice daily\n* Taken after food"
+            },
+            {
+              "role": "user",
+              "content": "what happened to me am i gonna die?"
+            },
+            {
+              "role": "assistant",
+              "content": "You're currently in the ER with a normal fever. The doctor has assessed your condition and determined that it's routine. There's no indication of anything serious or life-threatening. However, I would recommend checking with your doctor for personalized advice on how to manage your symptoms and recovery."
+            },
+            {
+              "role": "user",
+              "content": "oh thankss"
+            },
+            {
+              "role": "assistant",
+              "content": "You're welcome! Just a reminder to always check with your doctor for specific guidance on your care."
+            }
+          ]
+        }
+      ],
+      "id": 5
+    },
+    {
+      "name": "Direct Test",
+      "username": "u1",
+      "password": "p1",
+      "age": 30,
+      "admission_date": "2026-07-23",
+      "visits": [
+        {
+          "symptoms": {},
+          "triage_tier": "routine",
+          "is_post_surgical": false,
+          "medications": [
+            {
+              "name": "Crocin",
+              "dose": "250mg",
+              "frequency": "Thrice Daily",
+              "timing": "after_food"
+            }
+          ],
+          "visit_id": 1,
+          "meds_checked": [
+            true
+          ],
+          "recovery_checked": {
+            "task-hydrate": true,
+            "task-rest": true
+          },
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-23T20:26:03.941123",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:26:26.998871",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:26:42.884454",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:27:51.379857",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:27:51.987173",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:27:52.480658",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:27:53.937550",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:27:54.145431",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:27:54.304035",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:27:54.459994",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:28:05.199658",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            }
+          ],
+          "diagnosis": "Normal Fever",
+          "doctor_notes": "Normal Fever and Cold and Cough",
+          "surgery_type": null,
+          "vitals": {
+            "blood_pressure": "120/80",
+            "heart_rate": 72,
+            "temperature": 98.6,
+            "o2_saturation": 98
+          },
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "What should I avoid?"
+            },
+            {
+              "role": "assistant",
+              "content": "To help manage your symptoms, check with your doctor about rest and gentle stretching, especially for back pain."
+            },
+            {
+              "role": "user",
+              "content": "what happend to me?"
+            },
+            {
+              "role": "assistant",
+              "content": "You have a normal fever, along with cold and cough symptoms."
+            }
+          ]
+        }
+      ],
+      "id": 6
+    },
+    {
+      "name": "Direct Test",
+      "username": "u1",
+      "password": "p1",
+      "age": 30,
+      "admission_date": "2026-07-23",
+      "visits": [
+        {
+          "symptoms": {},
+          "triage_tier": "routine",
+          "is_post_surgical": false,
+          "medications": [
+            {
+              "name": "Crocin",
+              "dose": "250mg",
+              "frequency": "Thrice Daily",
+              "timing": "after_food"
+            }
+          ],
+          "visit_id": 1,
+          "meds_checked": [
+            true,
+            true
+          ],
+          "recovery_checked": {
+            "task-hydrate": true
+          },
+          "diagnosis": "Normal Fever",
+          "doctor_notes": "Normal fever only_____________\n______________________________\n_________________________________",
+          "surgery_type": null,
+          "vitals": {
+            "blood_pressure": "120/80",
+            "heart_rate": 72,
+            "temperature": 98.6,
+            "o2_saturation": 98
+          },
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-23T20:25:42.560420",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Normal Fever' and medications updated."
+            }
+          ]
+        }
+      ],
+      "id": 7
+    },
+    {
+      "name": "Integration Test Patient",
+      "username": "integration_test_patient_884",
+      "password": "MA-5516",
+      "age": 68,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": true,
+            "nausea": false,
+            "dizziness": true,
+            "pain_scale": 8,
+            "duration_days": 1
+          },
+          "triage_tier": "emergency",
+          "is_post_surgical": true,
+          "surgery_type": "cardiac",
+          "vitals": {
+            "blood_pressure": "140/90",
+            "heart_rate": 88,
+            "temperature": 98.6,
+            "o2_saturation": 96
+          },
+          "diagnosis": "Mild Pericarditis & Hypertensive Crisis",
+          "doctor_notes": "Patient admitted with cardiac chest discomfort. Prescribed NSAIDs and blood pressure monitoring.",
+          "medications": [
+            {
+              "name": "Aspirin",
+              "dose": "81 mg",
+              "frequency": "Once daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Ibuprofen",
+              "dose": "400 mg",
+              "frequency": "Twice daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-23T20:35:02.518066",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'Integration Test Patient'. ML Triage Tier: EMERGENCY."
+            },
+            {
+              "timestamp": "2026-07-23T20:35:04.544084",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Mild Pericarditis & Hypertensive Crisis' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:35:06.595573",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:35:08.647476",
+              "event_type": "EMERGENCY_TRIGGERED",
+              "description": "Emergency triggered by patient text: 'I am feeling dizziness and severe pain'."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "I am feeling dizziness and severe pain"
+            },
+            {
+              "role": "emergency",
+              "content": "emergency_call_911"
+            },
+            {
+              "role": "user",
+              "content": "When should I take my Aspirin?"
+            },
+            {
+              "role": "assistant",
+              "content": "You should take your Aspirin with food, once daily. After taking it with food, please let me check on something else for you."
+            }
+          ],
+          "meds_checked": [
+            true,
+            false
+          ],
+          "recovery_checked": {
+            "task-rest": true,
+            "task-hydrate": true
+          }
+        }
+      ],
+      "id": 8
+    },
+    {
+      "name": "Integration Test Patient",
+      "username": "integration_test_patient_731",
+      "password": "MA-4134",
+      "age": 68,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": true,
+            "nausea": false,
+            "dizziness": true,
+            "pain_scale": 8,
+            "duration_days": 1
+          },
+          "triage_tier": "emergency",
+          "is_post_surgical": true,
+          "surgery_type": "cardiac",
+          "vitals": {
+            "blood_pressure": "140/90",
+            "heart_rate": 88,
+            "temperature": 98.6,
+            "o2_saturation": 96
+          },
+          "diagnosis": "Mild Pericarditis & Hypertensive Crisis",
+          "doctor_notes": "Patient admitted with cardiac chest discomfort. Prescribed NSAIDs and blood pressure monitoring.",
+          "medications": [
+            {
+              "name": "Aspirin",
+              "dose": "81 mg",
+              "frequency": "Once daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Ibuprofen",
+              "dose": "400 mg",
+              "frequency": "Twice daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-23T20:41:35.901929",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'Integration Test Patient'. ML Triage Tier: EMERGENCY."
+            },
+            {
+              "timestamp": "2026-07-23T20:41:37.977411",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Mild Pericarditis & Hypertensive Crisis' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:41:40.026028",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:41:42.085704",
+              "event_type": "EMERGENCY_TRIGGERED",
+              "description": "Emergency triggered by patient text: 'I am feeling dizziness and severe pain'."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "I am feeling dizziness and severe pain"
+            },
+            {
+              "role": "emergency",
+              "content": "emergency_call_911"
+            },
+            {
+              "role": "user",
+              "content": "When should I take my Aspirin?"
+            },
+            {
+              "role": "assistant",
+              "content": "You should take your Aspirin with food. It's prescribed to be taken once daily, after food."
+            }
+          ],
+          "meds_checked": [
+            true,
+            false
+          ],
+          "recovery_checked": {
+            "task-rest": true,
+            "task-hydrate": true
+          }
+        }
+      ],
+      "id": 9
+    },
+    {
+      "name": "Integration Test Patient",
+      "username": "integration_test_patient_340",
+      "password": "MA-6799",
+      "age": 68,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": true,
+            "nausea": false,
+            "dizziness": true,
+            "pain_scale": 8,
+            "duration_days": 1
+          },
+          "triage_tier": "emergency",
+          "is_post_surgical": true,
+          "surgery_type": "cardiac",
+          "vitals": {
+            "blood_pressure": "140/90",
+            "heart_rate": 88,
+            "temperature": 98.6,
+            "o2_saturation": 96
+          },
+          "diagnosis": "Mild Pericarditis & Hypertensive Crisis",
+          "doctor_notes": "Patient admitted with cardiac chest discomfort. Prescribed NSAIDs and blood pressure monitoring.",
+          "medications": [
+            {
+              "name": "Aspirin",
+              "dose": "81 mg",
+              "frequency": "Once daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Ibuprofen",
+              "dose": "400 mg",
+              "frequency": "Twice daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-23T20:42:11.720036",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'Integration Test Patient'. ML Triage Tier: EMERGENCY."
+            },
+            {
+              "timestamp": "2026-07-23T20:42:13.799220",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Mild Pericarditis & Hypertensive Crisis' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:42:15.840917",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:42:17.878249",
+              "event_type": "EMERGENCY_TRIGGERED",
+              "description": "Emergency triggered by patient text: 'I am feeling dizziness and severe pain'."
+            },
+            {
+              "timestamp": "2026-08-18T20:53:20.721358",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "I am feeling dizziness and severe pain"
+            },
+            {
+              "role": "emergency",
+              "content": "emergency_call_911"
+            },
+            {
+              "role": "user",
+              "content": "When should I take my Aspirin?"
+            },
+            {
+              "role": "assistant",
+              "content": "I can't advise you on medication timing or dosage. According to your doctor's notes, you should take your Aspirin only once daily, after food. Would you like information on when to eat with your Aspirin instead?"
+            }
+          ],
+          "meds_checked": [
+            true,
+            false
+          ],
+          "recovery_checked": {
+            "task-rest": true,
+            "task-hydrate": true
+          }
+        }
+      ],
+      "id": 10
+    },
+    {
+      "name": "Integration Test Patient",
+      "username": "integration_test_patient_250",
+      "password": "MA-2391",
+      "age": 68,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": true,
+            "nausea": false,
+            "dizziness": true,
+            "pain_scale": 8,
+            "duration_days": 1
+          },
+          "triage_tier": "emergency",
+          "is_post_surgical": true,
+          "surgery_type": "cardiac",
+          "vitals": {
+            "blood_pressure": "140/90",
+            "heart_rate": 88,
+            "temperature": 98.6,
+            "o2_saturation": 96
+          },
+          "diagnosis": "Mild Pericarditis & Hypertensive Crisis",
+          "doctor_notes": "Patient admitted with cardiac chest discomfort. Prescribed NSAIDs and blood pressure monitoring.",
+          "medications": [
+            {
+              "name": "Aspirin",
+              "dose": "81 mg",
+              "frequency": "Once daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Ibuprofen",
+              "dose": "400 mg",
+              "frequency": "Twice daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-23T20:53:47.954194",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'Integration Test Patient'. ML Triage Tier: EMERGENCY."
+            },
+            {
+              "timestamp": "2026-07-23T20:53:49.994385",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Mild Pericarditis & Hypertensive Crisis' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:53:52.042969",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:53:54.089126",
+              "event_type": "EMERGENCY_TRIGGERED",
+              "description": "Emergency triggered by patient text: 'I am feeling dizziness and severe pain'."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "I am feeling dizziness and severe pain"
+            },
+            {
+              "role": "emergency",
+              "content": "emergency_call_911"
+            }
+          ],
+          "meds_checked": [
+            true,
+            false
+          ],
+          "recovery_checked": {
+            "task-rest": true,
+            "task-hydrate": true
+          }
+        }
+      ],
+      "id": 11
+    },
+    {
+      "name": "Integration Test Patient",
+      "username": "integration_test_patient_603",
+      "password": "MA-9149",
+      "age": 68,
+      "admission_date": "2026-07-22",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": true,
+            "nausea": false,
+            "dizziness": true,
+            "pain_scale": 8,
+            "duration_days": 1
+          },
+          "triage_tier": "emergency",
+          "is_post_surgical": true,
+          "surgery_type": "cardiac",
+          "vitals": {
+            "blood_pressure": "140/90",
+            "heart_rate": 88,
+            "temperature": 98.6,
+            "o2_saturation": 96
+          },
+          "diagnosis": "Mild Pericarditis & Hypertensive Crisis",
+          "doctor_notes": "Patient admitted with cardiac chest discomfort. Prescribed NSAIDs and blood pressure monitoring.",
+          "medications": [
+            {
+              "name": "Aspirin",
+              "dose": "81 mg",
+              "frequency": "Once daily",
+              "timing": "after_food"
+            },
+            {
+              "name": "Ibuprofen",
+              "dose": "400 mg",
+              "frequency": "Twice daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-07-23T20:54:08.983269",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'Integration Test Patient'. ML Triage Tier: EMERGENCY."
+            },
+            {
+              "timestamp": "2026-07-23T20:54:11.025392",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Mild Pericarditis & Hypertensive Crisis' and medications updated."
+            },
+            {
+              "timestamp": "2026-07-23T20:54:13.076565",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-07-23T20:54:15.122077",
+              "event_type": "EMERGENCY_TRIGGERED",
+              "description": "Emergency triggered by patient text: 'I am feeling dizziness and severe pain'."
+            },
+            {
+              "timestamp": "2026-07-23T20:55:47.790913",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-08-17T23:18:10.071328",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-08-18T20:40:07.638860",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-08-18T20:51:32.079970",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "I am feeling dizziness and severe pain"
+            },
+            {
+              "role": "emergency",
+              "content": "emergency_call_911"
+            },
+            {
+              "role": "user",
+              "content": "When should I take them?"
+            },
+            {
+              "role": "assistant",
+              "content": "I can't advise you on medication timing. You should check with your doctor for guidance on managing your symptoms. \n\nHowever, I can offer some general advice: if you're experiencing severe pain, it may be helpful to rest and avoid strenuous activities until you've spoken with your doctor. They can provide personalized advice and help you manage your symptoms more effectively."
+            },
+            {
+              "role": "user",
+              "content": "when shud i take my medicines twice or thrice a day?"
+            },
+            {
+              "role": "assistant",
+              "content": "According to the prescription notes, you should take:\n\n* Ibuprofen 400 mg twice daily, after food\n* Aspirin 81 mg once daily, after food\n\nYou will take ibuprofen twice a day and aspirin only once a day. The timing is specified as \"after food\"."
+            },
+            {
+              "role": "user",
+              "content": "When should I take them?"
+            },
+            {
+              "role": "assistant",
+              "content": "According to the prescription notes:\n\n* Take Ibuprofen 400 mg twice daily, after food\n* Take Aspirin 81 mg once daily, after food\n\nYou will take ibuprofen twice a day and aspirin only once a day, with both doses taken after you have eaten."
+            }
+          ],
+          "meds_checked": [
+            true,
+            true
+          ]
+        }
+      ],
+      "id": 12
+    },
+    {
+      "name": "John Mena",
+      "username": "john_mena_341",
+      "password": "MA-4621",
+      "age": 23,
+      "admission_date": "2026-08-17",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": false,
+            "nausea": true,
+            "dizziness": true,
+            "pain_scale": 6,
+            "duration_days": 2
+          },
+          "triage_tier": "urgent",
+          "is_post_surgical": false,
+          "surgery_type": null,
+          "vitals": {
+            "blood_pressure": "120/80",
+            "heart_rate": 74,
+            "temperature": 98.6,
+            "o2_saturation": 98
+          },
+          "diagnosis": "Fever",
+          "doctor_notes": "Test Fever",
+          "medications": [
+            {
+              "name": "Crocin",
+              "dose": "250mg",
+              "frequency": "Twice Daily",
+              "timing": "after_food"
+            }
+          ],
+          "audit_logs": [
+            {
+              "timestamp": "2026-08-17T23:19:01.905585",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'John Mena'. ML Triage Tier: URGENT."
+            },
+            {
+              "timestamp": "2026-08-17T23:23:53.384001",
+              "event_type": "CHART_UPDATE",
+              "description": "Diagnosis set to 'Fever' and medications updated."
+            },
+            {
+              "timestamp": "2026-08-17T23:25:03.159269",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-08-18T00:09:27.441628",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-08-18T00:13:23.403667",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            },
+            {
+              "timestamp": "2026-08-18T20:53:10.140924",
+              "event_type": "PATIENT_LOGIN",
+              "description": "Patient logged in to chat portal."
+            }
+          ],
+          "visit_id": 1,
+          "chat_history": [
+            {
+              "role": "user",
+              "content": "What is my diagnosis?"
+            },
+            {
+              "role": "assistant",
+              "content": "Your diagnosis is Fever."
+            },
+            {
+              "role": "user",
+              "content": "what medicines shud i take?"
+            },
+            {
+              "role": "assistant",
+              "content": "You are prescribed to take:\n\n* Crocin - 250mg, twice daily, after food."
+            },
+            {
+              "role": "user",
+              "content": "okie thanks"
+            },
+            {
+              "role": "assistant",
+              "content": "Don't hesitate to reach out if you have any questions or concerns about your medication. Also, make sure to take it twice a day, after eating a meal, as instructed."
+            },
+            {
+              "role": "user",
+              "content": "what are you?"
+            },
+            {
+              "role": "assistant",
+              "content": "I'm a patient-facing assistant who is helping support your care while you're under our hospital's care. I'll be here to answer any questions or provide information based on your medical record."
+            },
+            {
+              "role": "user",
+              "content": "What are my medicines"
+            },
+            {
+              "role": "assistant",
+              "content": "Your prescribed medication is:\n\n* Crocin \u2014 250mg, Twice Daily, after food"
+            },
+            {
+              "role": "user",
+              "content": "What is my illness"
+            },
+            {
+              "role": "assistant",
+              "content": "You have a Fever."
+            }
+          ]
+        }
+      ],
+      "id": 13
+    },
+    {
+      "name": "Tester",
+      "username": "tester_883",
+      "password": "MA-6142",
+      "age": 56,
+      "admission_date": "2026-08-17",
+      "visits": [
+        {
+          "symptoms": {
+            "chest_pain": true,
+            "fever": false,
+            "shortness_of_breath": false,
+            "nausea": false,
+            "dizziness": false,
+            "pain_scale": 0,
+            "duration_days": 0
+          },
+          "triage_tier": "routine",
+          "is_post_surgical": false,
+          "surgery_type": null,
+          "vitals": {
+            "blood_pressure": "120/80",
+            "heart_rate": 72,
+            "temperature": 98.6,
+            "o2_saturation": 98
+          },
+          "diagnosis": "",
+          "doctor_notes": "",
+          "medications": [],
+          "audit_logs": [
+            {
+              "timestamp": "2026-08-18T00:12:08.157088",
+              "event_type": "PATIENT_REGISTRATION",
+              "description": "Registered 'Tester'. ML Triage Tier: ROUTINE."
+            }
+          ],
+          "visit_id": 1
+        }
+      ],
+      "id": 14
+    }
+  ]
+}

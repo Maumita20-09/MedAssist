@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register Patient — MedAssist</title>
+  <meta name="description" content="Register a new patient and classify their triage tier dynamically using AI RandomForest models."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0f1e;
+      --bg2: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2333;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-glow: rgba(88,166,255,0.15);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --emergency: #f85149;
+      --urgent: #d29922;
+      --routine: #3fb950;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 2.5rem 0;
+      background-image: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(88,166,255,0.04) 0%, transparent 60%);
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--text) 0%, var(--muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 550px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"], input[type="number"], input[type="date"], select {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Checkbox Items */
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text);
+      user-select: none;
+      padding: 0.25rem 0;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Body Map */
+    .body-part { cursor: pointer; transition: fill 0.2s; }
+    .body-part:hover { fill: var(--accent) !important; }
+    .body-part.active { fill: #58a6ff !important; filter: drop-shadow(0 0 3px var(--accent-glow)); }
+
+    /* Surgical histories toggle */
+    .surgical-toggle {
+      display: none;
+    }
+    .surgical-toggle.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(31,111,235,0.35);
+      margin-top: 0.5rem;
+    }
+    .btn:hover { opacity: 0.93; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(31,111,235,0.45); }
+    .btn:active { transform: translateY(0); }
+
+    /* Results */
+    #result {
+      display: none;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    #result.emergency { border-color: var(--emergency); background: rgba(248,81,73,0.06); }
+    #result.urgent { border-color: var(--urgent); background: rgba(210,153,34,0.06); }
+    #result.routine { border-color: var(--routine); background: rgba(63,185,80,0.06); }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tier-badge.emergency { background: var(--emergency); color: #fff; }
+    .tier-badge.urgent { background: var(--urgent); color: #000; }
+    .tier-badge.routine { background: var(--routine); color: #000; }
+
+    .cred-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .cred-line {
+      font-size: 0.88rem;
+    }
+    .cred-line strong {
+      font-family: monospace;
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-left: 0.3rem;
+    }
+
+    .chat-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 1.25rem;
+    }
+    .chat-link:hover { text-decoration: underline; }
+
+    .error-msg {
+      background: rgba(248, 81, 73, 0.08);
+      border: 1px solid rgba(248, 81, 73, 0.25);
+      color: var(--emergency);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    /* Unified Navigation Header */
+    .main-nav {
+      width: 100%;
+      background: rgba(22, 27, 34, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      margin-bottom: 1.5rem;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .nav-brand-tag {
+      background: rgba(88,166,255,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.3);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-family: monospace;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--accent);
+    }
+    .nav-portal-btn {
+      background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%);
+      color: #fff !important;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      box-shadow: 0 2px 8px rgba(31,111,235,0.3);
+    }
+    .nav-portal-btn:hover {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified Header Navbar -->
+  <header class="main-nav">
+    <a href="/" class="nav-brand">
+      <span>🏥</span> MedAssist <span class="nav-brand-tag">ADMIN</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="nav-link">🏠 Home</a>
+      <a href="/register" class="nav-link active">📋 Register Patient</a>
+      <a href="/doctor" class="nav-link">👨‍⚕️ Doctor Dashboard</a>
+      <a href="/docs" target="_blank" class="nav-link">📚 API Docs</a>
+      <a href="http://localhost:8080" target="_blank" class="nav-link nav-portal-btn" id="navPatientPortal">💬 Patient Portal →</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
+      <a href="/doctor" class="back-link" id="lblBack">← Back to Clinical Dashboard</a>
+      <button onclick="toggleRegLanguage(event)" id="langBtn" style="border:1px solid var(--border); background:transparent; color:var(--text); cursor:pointer; font-weight:600; padding:0.4rem 0.6rem; border-radius:6px; font-size:0.8rem;">🌐 ES</button>
+    </div>
+    <h1 id="lblTitle">📋 Register Patient</h1>
+    <p class="subtitle" id="lblSubtitle">Complete demographics &amp; symptoms. MedAssist ML will dynamically categorize clinical triage severity.</p>
+
+    <form id="regForm">
+      <!-- Demographics -->
+      <div class="card">
+        <h2>👤 Patient Demographics</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="e.g. Jane Doe" required />
+          </div>
+          <div class="field">
+            <label for="age">Age</label>
+            <input type="number" id="age" min="0" max="125" placeholder="e.g. 45" required />
+          </div>
+          <div class="field">
+            <label for="admission_date">Admission Date</label>
+            <input type="date" id="admission_date" required />
+          </div>
+        </div>
+      </div>
+
+      <!-- Vital Signs (Feature 3) -->
+      <div class="card">
+        <h2 id="lblVitalsTitle">🩺 Vital Signs Intake</h2>
+        <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+          <div class="field">
+            <label id="lblBp">Blood Pressure</label>
+            <input type="text" id="vital_bp" placeholder="e.g. 120/80" value="120/80" />
+          </div>
+          <div class="field">
+            <label id="lblHr">Heart Rate (bpm)</label>
+            <input type="number" id="vital_hr" placeholder="e.g. 72" value="72" />
+          </div>
+          <div class="field">
+            <label id="lblTemp">Temperature (°F)</label>
+            <input type="text" id="vital_temp" placeholder="e.g. 98.6" value="98.6" />
+          </div>
+          <div class="field">
+            <label id="lblO2">O2 Saturation (%)</label>
+            <input type="number" id="vital_o2" placeholder="e.g. 98" value="98" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Symptoms & SVG Body Map -->
+      <div class="card">
+        <h2>🩺 Symptoms Intake</h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 160px; gap: 1.5rem; align-items: start; margin-bottom: 1.5rem;">
+          <div class="checkboxes" style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <label class="checkbox-item"><input type="checkbox" id="chest_pain" /> Chest Pain</label>
+            <label class="checkbox-item"><input type="checkbox" id="fever" /> Fever</label>
+            <label class="checkbox-item"><input type="checkbox" id="shortness_of_breath" /> Shortness of Breath</label>
+            <label class="checkbox-item"><input type="checkbox" id="nausea" /> Nausea</label>
+            <label class="checkbox-item"><input type="checkbox" id="dizziness" /> Dizziness</label>
+          </div>
+          
+          <!-- Interactive Body Map -->
+          <div style="text-align: center; border-left: 1px solid var(--border); padding-left: 1.5rem; display: flex; flex-direction: column; align-items: center;">
+            <span style="font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 0.5rem; letter-spacing: 0.05em;">Interactive Body Map</span>
+            <svg width="100" height="170" viewBox="0 0 100 200" style="background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;">
+              <!-- Head (dizziness) -->
+              <circle cx="50" cy="22" r="10" fill="#475569" class="body-part" id="part-head" onclick="togglePart('dizziness', this)"/>
+              <!-- Neck -->
+              <rect x="47" y="32" width="6" height="6" fill="#334155" />
+              <!-- Torso / Chest (chest pain) -->
+              <path d="M35,38 L65,38 L60,85 L40,85 Z" fill="#475569" class="body-part" id="part-chest" onclick="togglePart('chest_pain', this)"/>
+              <!-- Stomach / Abdomen (nausea) -->
+              <path d="M40,85 L60,85 L58,120 L42,120 Z" fill="#475569" class="body-part" id="part-stomach" onclick="togglePart('nausea', this)"/>
+              <!-- Arms & Legs -->
+              <path d="M33,38 L24,75 L28,78 L35,44 Z" fill="#2d3748" />
+              <path d="M67,38 L76,75 L72,78 L65,44 Z" fill="#2d3748" />
+              <path d="M42,120 L38,185 L44,185 L48,120 Z" fill="#2d3748" />
+              <path d="M58,120 L62,185 L56,185 L52,120 Z" fill="#2d3748" />
+            </svg>
+            <span style="font-size: 0.6rem; color: var(--muted); margin-top: 0.4rem; line-height: 1.2;">Click regions to select</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="pain_scale">Pain Scale (0–10)</label>
+            <input type="number" id="pain_scale" min="0" max="10" value="0"/>
+          </div>
+          <div class="field">
+            <label for="duration_days">Symptom Duration (days)</label>
+            <input type="number" id="duration_days" min="0" value="0"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Surgical History -->
+      <div class="card">
+        <h2>🔬 Surgical History</h2>
+        <label class="checkbox-item">
+          <input type="checkbox" id="is_post_surgical" onchange="toggleSurgery(this)" />
+          Post-surgical patient
+        </label>
+        
+        <div class="surgical-toggle" id="surgeryToggleArea">
+          <div class="field" style="margin-top: 1rem;">
+            <label for="surgery_type">Surgery Type</label>
+            <select id="surgery_type">
+              <option value="">— Not specified —</option>
+              <option value="cardiac">Cardiac</option>
+              <option value="neuro">Neuro</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">Register &amp; Classify Triage →</button>
+    </form>
+
+    <div class="error-msg" id="errMsg"></div>
+
+    <!-- Registration Results card -->
+    <div id="result">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 700;">Clinical Triage Classification:</span>
+        <span class="tier-badge" id="tierBadge">—</span>
+      </div>
+      
+      <div class="cred-box">
+        <div class="cred-line">Patient ID: <strong id="resPid">—</strong> &nbsp;|&nbsp; Visit ID: <strong id="resVid">—</strong></div>
+        <div class="cred-line" style="margin-top: 0.25rem;">Patient Username: <strong id="resUsername">—</strong></div>
+        <div class="cred-line">Temporary Password: <strong id="resPassword">—</strong></div>
+      </div>
+
+      <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--muted); line-height: 1.4;">
+        ⚠️ Provide these login credentials to the patient. They can access their chat portal and daily medication schedule at port <strong>8080</strong>.
+      </div>
+      
+      <a class="chat-link" id="chatLink" href="#" target="_blank">💬 Open Patient Portal (Port 8080) →</a>
+    </div>
+  </div>
+
+  <script>
+    // Sync defaults
+    document.getElementById('admission_date').valueAsDate = new Date();
+
+    function toggleSurgery(cb) {
+      document.getElementById('surgeryToggleArea').classList.toggle('visible', cb.checked);
+    }
+
+    // SVG Body Map helper selection
+    function togglePart(checkboxId, element) {
+      const cb = document.getElementById(checkboxId);
+      if (cb) {
+        cb.checked = !cb.checked;
+        cb.dispatchEvent(new Event('change'));
+        element.classList.toggle('active', cb.checked);
+      }
+    }
+
+    // Bidirectional sync: checkbox clicks highlight map
+    document.getElementById('dizziness').addEventListener('change', (e) => {
+      document.getElementById('part-head').classList.toggle('active', e.target.checked);
+    });
+    document.getElementById('chest_pain').addEventListener('change', (e) => {
+      document.getElementById('part-chest').classList.toggle('active', e.target.checked);
+    });
+    document.getElementById('nausea').addEventListener('change', (e) => {
+      document.getElementById('part-stomach').classList.toggle('active', e.target.checked);
+    });
+
+    // Form Submission
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      const errMsg = document.getElementById('errMsg');
+      const resultDiv = document.getElementById('result');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Registering & Classifying…';
+      errMsg.style.display = 'none';
+      resultDiv.style.display = 'none';
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        age: parseInt(document.getElementById('age').value),
+        admission_date: document.getElementById('admission_date').value,
+        symptoms: {
+          chest_pain: document.getElementById('chest_pain').checked,
+          fever: document.getElementById('fever').checked,
+          shortness_of_breath: document.getElementById('shortness_of_breath').checked,
+          nausea: document.getElementById('nausea').checked,
+          dizziness: document.getElementById('dizziness').checked,
+          pain_scale: parseInt(document.getElementById('pain_scale').value || 0),
+          duration_days: parseInt(document.getElementById('duration_days').value || 0)
+        },
+        is_post_surgical: document.getElementById('is_post_surgical').checked,
+        surgery_type: document.getElementById('surgery_type').value || null,
+        vitals: {
+          blood_pressure: document.getElementById('vital_bp').value.trim() || '120/80',
+          heart_rate: parseInt(document.getElementById('vital_hr').value) || 72,
+          temperature: parseFloat(document.getElementById('vital_temp').value) || 98.6,
+          o2_saturation: parseInt(document.getElementById('vital_o2').value) || 98
+        }
+      };
+
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        const data = await res.json();
+        submitBtn.disabled = false;
+        submitBtn.textContent = regTranslations[regLang].submitBtn;
+
+        if (!res.ok) {
+          errMsg.textContent = '⚠️ Registration Error: ' + (data.detail || 'Internal server error');
+          errMsg.style.display = 'block';
+          return;
+        }
+
+        // Show results
+        document.getElementById('tierBadge').textContent = data.triage_tier;
+        document.getElementById('tierBadge').className = `tier-badge ${data.triage_tier}`;
+        
+        document.getElementById('resPid').textContent = data.patient_id;
+        document.getElementById('resVid').textContent = data.visit_id;
+        document.getElementById('resUsername').textContent = data.username;
+        document.getElementById('resPassword').textContent = data.password;
+
+        // Configure class card border
+        resultDiv.className = data.triage_tier;
+        resultDiv.style.display = 'block';
+
+        // Bind portal redirect link dynamically
+        const portalUrl = (window.location.port === '8000') ? `http://${window.location.hostname}:8080/` : '/';
+        document.getElementById('chatLink').href = portalUrl;
+        const navBtn = document.getElementById('navPatientPortal');
+        if (navBtn) navBtn.href = portalUrl;
+        
+        resultDiv.scrollIntoView({ behavior: 'smooth' });
+
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = regTranslations[regLang].submitBtn;
+        errMsg.textContent = '⚠️ Connection error: ' + err.message;
+        errMsg.style.display = 'block';
+      }
+    });
+
+    // Multi-language implementation for Registration Portal
+    let regLang = 'en';
+    const regTranslations = {
+      en: {
+        back: "← Back to Clinical Dashboard",
+        title: "📋 Register Patient",
+        subtitle: "Complete demographics & symptoms. MedAssist ML will dynamically categorize clinical triage severity.",
+        vitalsTitle: "🩺 Vital Signs Intake",
+        bp: "Blood Pressure",
+        hr: "Heart Rate (bpm)",
+        temp: "Temperature (°F)",
+        o2: "O2 Saturation (%)",
+        langBtn: "🌐 ES",
+        submitBtn: "Register & Classify Triage →"
+      },
+      es: {
+        back: "← Volver al Panel Clínico",
+        title: "📋 Registrar Paciente",
+        subtitle: "Complete datos demográficos y síntomas. MedAssist ML categorizará dinámicamente la gravedad del triaje clínico.",
+        vitalsTitle: "🩺 Toma de Signos Vitales",
+        bp: "Presión Arterial",
+        hr: "Frecuencia Cardíaca (lpm)",
+        temp: "Temperatura (°F)",
+        o2: "Saturación de O2 (%)",
+        langBtn: "🌐 EN",
+        submitBtn: "Registrar y Clasificar Triaje →"
+      }
+    };
+
+    function toggleRegLanguage(e) {
+      if (e) e.preventDefault();
+      regLang = regLang === 'en' ? 'es' : 'en';
+      const t = regTranslations[regLang];
+      
+      document.getElementById('lblBack').textContent = t.back;
+      document.getElementById('lblTitle').textContent = t.title;
+      document.getElementById('lblSubtitle').textContent = t.subtitle;
+      document.getElementById('lblVitalsTitle').textContent = t.vitalsTitle;
+      document.getElementById('lblBp').textContent = t.bp;
+      document.getElementById('lblHr').textContent = t.hr;
+      document.getElementById('lblTemp').textContent = t.temp;
+      document.getElementById('lblO2').textContent = t.o2;
+      document.getElementById('langBtn').textContent = t.langBtn;
+      document.getElementById('submitBtn').textContent = t.submitBtn;
+    }
+  </script>
+</body>
+</html>
