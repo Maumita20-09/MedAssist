@@ -115,7 +115,16 @@ Once running, access the portals at:
     ```bash
     python run.py
     ```
+#### DGX Setup
+```bash
+chmod +x setupdgx.sh rundgx.sh
 
+# Step 1: Run complete setup (installs Ollama, pulls llama3.2, sets up Python & ML)
+./setupdgx.sh
+
+# Step 2: Launch application portals
+./rundgx.sh
+```
 ---
 
 ## 🧪 End-to-End Integration Testing
